@@ -1,5 +1,13 @@
 # 更新日志
 
+### 0.2.2 — 2026-11-10（补 0.2.1 漏掉的英文面，lint 回绿）
+
+- **修的是我自己的错**：0.2.1 只改了 `SKILL.md`，没同步 `SKILL.en.md`，导致
+  `scripts/check_skills.py` 报 `SKILL.en.md version '0.2.0' != SKILL.md version '0.2.1'`（56 件里 1 error）。
+- **改动**：`SKILL.en.md` 版本位补到 0.2.1 同源，displayName 同步加 `· Citation`
+  （英文面也吃到同一个 5095 档路径）。正文、脚本、测试零改动。
+- **复核**：`python3 scripts/check_skills.py` → 56 skill(s), **0 error(s)**, 0 warning(s)。
+
 ### 0.2.1 — 2026-11-10（displayName 加英文词，脱离检索 3060 档）
 
 - **改动**：displayName `个股深度研究·逐条挂源` → `个股深度研究·逐条挂源（Equity Research · Citation）`。
