@@ -1,10 +1,28 @@
-# omni2docx — Omni parse results to Word / HTML / PPT
+# omni2docx — Markdown to Word · MD to DOCX (table restore)
 
-Rebuilds Omni Reader parse results into **human-readable deliverables**. Not
-another markdown→docx converter: it maps the structured information Omni already
-computed during parsing (page anchors, heading levels, frame/transcript metadata)
-back into native objects — generic converters only see the markdown and lose
-all of it.
+Turns markdown into Chinese-typeset Word / HTML / presentation decks; feed it Omni Reader
+parse results and one more layer appears — source-page anchored breaks, per-character
+anchoring, speaker and timestamp tags, a multi-source provenance appendix.
+**Not another markdown→docx converter**: generic converters only see the markdown and lose
+the structured information Omni already computed during parsing (page anchors, heading
+levels, frame/transcript metadata); this package maps that back into native objects.
+
+## Three-minute start: works without omni-reader
+
+After `pip install python-docx`, two commands produce a Word file you can hand over:
+
+```bash
+python scripts/build_docx.py --md out.md --out delivery.docx --profile gov --page-numbers
+python scripts/validate_docx.py --md out.md --docx delivery.docx   # last line 判定 : PASS
+```
+
+The input is any markdown (agent-written, hand-written, exported from elsewhere); the output
+is a Chinese-typeset Word file: Song/Hei fonts, real Heading levels with a visible TOC,
+GFM tables, superscript footnotes and a notes section.
+`--profile gov|legal|finance|default` switches the house style; for HTML use `render_html.py`,
+for a presentation deck use `render_pptx.py`. There is no parse leg on this path — the
+**cost** is losing source-page anchored breaks, per-character anchoring, timestamp/speaker
+tags and the multi-source provenance appendix; those need omni-reader (see "First use" below).
 
 One parse result, four deliverables by purpose: **docx** (fidelity, for
 submission/editing), **HTML** (showcase — readable, shareable, printable),

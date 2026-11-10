@@ -1,8 +1,24 @@
-# omni2docx — Omni 解析结果转 Word / HTML / PPT
+# omni2docx — Markdown 转 Word · MD 转 DOCX（表格还原）
 
-把 Omni Reader 的解析结果重建为**用户可读可交付的文档**：不是又一个 markdown→docx，
-而是把 Omni 解析时已算出的结构化信息（源页锚点、章节层级、画面/转写元数据）映射回
-原生对象——通用转换只吃 markdown，拿不到这些。
+把 markdown 变成中文排版的 Word / HTML / 汇报 PPT；喂它 Omni Reader 的解析结果，
+再多出源页锚点分页、逐字定位、说话人与时间戳标注、多源证据溯源附录这一层。
+**不是又一个 markdown→docx**：通用转换只吃 markdown，拿不到 Omni 解析时已算出的
+结构化信息（源页锚点、章节层级、画面/转写元数据），本件把它们映射回原生对象。
+
+## 三分钟上手：不装 omni-reader 也能用
+
+装完 `pip install python-docx`，两条命令就能出一份能交出去的 Word：
+
+```bash
+python scripts/build_docx.py --md 产出.md --out 交付.docx --profile gov --page-numbers
+python scripts/validate_docx.py --md 产出.md --docx 交付.docx   # 末行 判定 : PASS
+```
+
+输入是任何 markdown（agent 写的、手写的、别处导出的都行），出的是中文排版 Word：
+宋体/黑体、真 Heading 层级 + 可见目录、GFM 表格、脚注上标与注释节。
+`--profile gov|legal|finance|default` 换制式；要 HTML 换 `render_html.py`，要汇报 deck 换 `render_pptx.py`。
+这条路上没有解析腿，**代价**是缺了源页锚点分页、逐字定位、时间戳与说话人标注、多源证据附录那一层——
+要这些才需要接 omni-reader（见下文「首次使用」）。
 
 同一份解析结果可输出四种交付物，按用途选：**docx 保真**（递交/编辑/归档）、
 **HTML 展示**（可读可分享、可打印）、**PPTX 汇报**（deck，要点上页、细节进备注）、

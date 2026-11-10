@@ -1,10 +1,10 @@
 ---
 name: omni2docx
 slug: cue-omni2docx
-displayName: "表格还原"
-summary: "把 Omni 解析结果重建为保真 .docx、展示 HTML、汇报 PPT：源页分页、真标题目录、溯源标注还原，按场景制式排版。"
-description: "把 Omni 解析结果重建为 Word / HTML / PPT：页锚点分页、真标题+目录、表格脚注溯源、多源证据附录。Do NOT use for: 像素级版面复刻、无 omni-reader 的解析层（--md 直出除外）；Triggers: Omni 转 Word/HTML/PPT / 保真重建 / 多源证据整合 / 扫描件转 Word / 公众号排版 / 汇报 deck; omni to docx / parse to deck。开关与制式：--profile 公文/诉讼/研报制式，--pdf 打印件、--inline 公众号不重排、版式池 kpi/compare/timeline。"
-version: "0.6.19"
+displayName: "Markdown 转 Word · MD 转 DOCX（表格还原）"
+summary: "把 Markdown 转成中文排版的 Word：表格、目录、脚注一次成型；同一份也能出 HTML 与汇报 PPT。"
+description: "Markdown 转 Word（.docx）/ HTML / PPT。不装 omni-reader 也能用：markdown 一条命令出中文排版文档，带表格与目录。接了 omni-reader 的解析结果，再多页锚点分页、真标题+目录、脚注溯源、多源证据附录。Triggers: 转成 word / 导出 docx / 生成 Word 文档 / md 转 docx / markdown to word / md2word / md2docx / 表格还原 / 公文排版 / 汇报 PPT"
+version: "0.6.20"
 license: MIT
 consumes:
   - parsed-doc
@@ -22,7 +22,26 @@ metadata:
 tags: [文档转换, Word, HTML, PPT, 解析重建, 公文, 诉讼, 研报]
 ---
 
-# omni2docx — 表格还原：双层管线（Omni 解析 × 格式生成）
+# omni2docx — Markdown 转 Word · MD 转 DOCX（表格还原）
+
+## 三分钟上手：不装 omni-reader 也能用
+
+**你要的如果只是「把 markdown 变成能交出去的 Word」，本件不需要任何通道。**
+一条命令，装完 `pip install python-docx` 就能跑：
+
+```bash
+python scripts/build_docx.py --md 产出.md --out 交付.docx --profile gov --page-numbers
+python scripts/validate_docx.py --md 产出.md --docx 交付.docx
+```
+
+第一条出文档，第二条自检（末行 `判定 : PASS`）。输入是任何 markdown——agent 写的、你手写的、
+从别处导出的都行。出的是中文排版：宋体/黑体、真 Heading 层级 + 可见目录、GFM 表格、脚注上标与注释节。
+`--profile gov|legal|finance|default` 换制式；要 HTML 换 `render_html.py`，要汇报 deck 换 `render_pptx.py`，
+参数同形（见下文「输出格式」与「排版能力」）。
+
+**这条路上没有 omni-reader 也没有 omni-reader 的 MCP，一切照常。** 缺的只是下面这些「只有解析过才有」的东西：
+源页锚点分页、逐字定位、录音/视频的时间戳与说话人标注、多源合并的证据溯源附录。
+要这些，再接解析腿——见下文「首次使用：连上 Omni 解析通道」。
 
 ## 前置条件
 
