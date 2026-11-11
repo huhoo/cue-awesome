@@ -494,14 +494,28 @@ def check(target: Path, pkg: str, channel_zip: Path | None, max_bytes: int, quie
         form[norm_rel(scr)] = "selftest（成品面写明）"
     for rel in files:
         base = rel.rsplit("/", 1)[-1]
-        if rel.endswith(".py"):
+        # M593 修（2026-11-10）：test_*.py 的入口形**只由文件名定**，不看源码里有没有 "--selftest" 串。
+        # 病灶：旧序先判「源码含 --selftest ⇒ selftest（脚本自带）」再判 unittest，前者 setdefault 占位后
+        # 后者永远进不去；而 test_*.py 里最常见的写法恰恰是**调用别人的 --selftest**
+        # （`assertEqual(run(CHECK, "--selftest").returncode, 0)`）——那是测试的内容，不是它的入口形。
+        # 于是闸拿 `--selftest` 去跑 unittest 模块，必得 `rc=2 unrecognized arguments`，
+        # 把「测试自己红了」掩盖成「参数不认识」。四枚包实测全栽在这格（tests/ 均 11-09 入库，
+        # 此前从未被本闸跑过）：cn-cash-flow-quality／cn-audit-opinion-cn／
+        # cn-gov-grant-quality／cn-raised-funds-tracker。
+        # 例外只留一支：test_*.py 若**真的自带 argparse --selftest**（add_argument 与 --selftest 同件），
+        # 仍按 selftest 跑——不因文件名把真入口判丢。
+        if TESTFILE.search(rel):
+            src = read_text(root, rel)
+            if "--selftest" in src and "add_argument" in src:
+                form.setdefault(rel, "selftest（脚本自带）")
+            else:
+                form.setdefault(rel, "unittest")
+        elif rel.endswith(".py"):
             src = read_text(root, rel)
             if '"--selftest"' in src or "'--selftest'" in src or ("--selftest" in src and "add_argument" in src):
                 form.setdefault(rel, "selftest（脚本自带）")
         if RUNNER.search(rel):
             form.setdefault(rel, "runner")
-        if TESTFILE.search(rel):        # M220 追加：包内有 test_*.py 就是机检面，别只认前两种形
-            form.setdefault(rel, "unittest")
     entries = sorted(form)
     ran = []
     uniq_cmds = entries[:max_runs]
