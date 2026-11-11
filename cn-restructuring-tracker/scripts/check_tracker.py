@@ -152,13 +152,15 @@ def scan(path: Path):
     # ---- 道一 结论非空非占位 ----
     if 1 in bounds:
         i0, i1 = bounds[1]
-        body = [ln for ln in lines[i0 + 1:i1] if ln.strip() and not ln.startswith('#')]
+        # 带真实行号走：过滤掉空行与标题行后，列表下标 ≠ 文件行号，用 index 定位会错位。
+        body = [(i, lines[i]) for i in range(i0 + 1, i1)
+                if lines[i].strip() and not lines[i].startswith('#')]
         if not body:
             add('E-FORMAT', '结论', i0 + 1, '一句话结论留空（规格：至少一行实句，不留占位）')
         else:
-            bad = next((ln for ln in body if PLACEHOLDER_RE.search(ln)), None)
+            bad = next(((i, ln) for i, ln in body if PLACEHOLDER_RE.search(ln)), None)
             if bad is not None:
-                add('E-FORMAT', '结论', i0 + 1 + body.index(bad),
+                add('E-FORMAT', '结论', bad[0] + 1,
                     '一句话结论仍是占位（规格：写成可核的实句；判断走 [待人工]，不靠占位）')
 
     # ---- 道一 时间轴形制（日期／节点／次序／终态） ----
@@ -249,11 +251,12 @@ def scan(path: Path):
 
     if 7 in bounds:
         i0, i1 = bounds[7]
-        rows = [ln for ln in lines[i0 + 1:i1] if ln.strip().startswith(('-', '*'))]
+        # 带真实行号走：来源行可能逐字重复（同一份公告挂两次），用 .index(ln) 会全部指到第一行。
+        rows = [(i, lines[i]) for i in range(i0 + 1, i1) if lines[i].strip().startswith(('-', '*'))]
         if not rows:
             add('E-COVERAGE', '来源', i0 + 1, '第七节一行来源都没有（规格：逐条挂源的价值就在这一节，空节等于没有出处）')
-        for k, ln in enumerate(rows, 1):
-            no = i0 + 1 + lines[i0 + 1:i1].index(ln) + 1
+        for k, (i, ln) in enumerate(rows, 1):
+            no = i + 1
             m = re.match(r'^[-*]\s*\[S(\d+)\]', ln.strip())
             if not m:
                 add('E-ANCHOR', '来源', no, f'来源第 {k} 行不以 [S#] 开头（规格：编号与正文锚一一对应）')
@@ -425,6 +428,39 @@ def selftest():
         print(f"  {'ok  ' if okp else 'FAIL'} {name}｜实发{'含' if hit else '不含'}独有句、退码 {rc_p}")
         if not okp:
             bad += 1
+    n_probes = len(probes)   # 现算：下面两档行号探针不在 probes 列表里，写死会少报
+
+    # 行号两档：判据报的行号必须是文件里真的那一行，不是过滤后列表的下标。
+    # 这两档钉的是「空行错位」与「逐字重复行」——两种都会让 index() 指错行，而错行号比不报更难查。
+    def line_of(txt, needle):
+        for i, ln in enumerate(txt.split('\n'), 1):
+            if needle in ln:
+                return i
+        return -1
+
+    concl = '公司发行股份购买某精密制造 100% 股权，2026-07-03 完成标的资产过户，新增股份尚未上市；对价与锁定期在草案阶段各改过一次。'
+    p10 = gt.replace(concl, '\n（待填：本件不代你下结论）')
+    want_no = line_of(p10, '（待填：本件不代你下结论）')
+    iss_p, _ = scan(_probe_copy(p10))
+    got = [no for c, lane, no, msg in iss_p if '结论仍是占位' in msg]
+    okp = got == [want_no]
+    print(f"  {'ok  ' if okp else 'FAIL'} 钉阈·结论占位报的行号＝真行号（空行在前，期望 {want_no}，实发 {got}）")
+    if not okp:
+        bad += 1
+    n_probes += 1
+
+    src1 = '- [S1] 关于筹划重大资产重组的停牌公告 https://www.cninfo.com.cn/new/disclosure/detail?annoId=1001 检索日 2026-07-05'
+    bad_src = '- [S1] 关于筹划重大资产重组的停牌公告 检索日 2026-07-05'   # 缺 URL
+    p11 = gt.replace(src1, bad_src + '\n' + bad_src)
+    want_nos = [i for i, ln in enumerate(p11.split('\n'), 1) if ln == bad_src]
+    iss_p, _ = scan(_probe_copy(p11))
+    got = sorted(no for c, lane, no, msg in iss_p if '缺 URL' in msg)
+    okp = got == want_nos
+    print(f"  {'ok  ' if okp else 'FAIL'} 钉阈·逐字重复的来源行各报自己的行号（期望 {want_nos}，实发 {got}）")
+    if not okp:
+        bad += 1
+    n_probes += 1
+
     root = Path(tempfile.gettempdir())
     for d in TMP_ROOTS:
         shutil.rmtree(d, ignore_errors=True)
@@ -455,7 +491,7 @@ def selftest():
             print(f'  ok   {name}（退码 {rc}·发条 {n}）')
         elif want_code:
             print(f'  ok   {name}（退码 {rc}·发条 {n}·实发 {want_code}）')
-    print('selftest: ' + ('ALL GREEN（好样 1 枚·坏样五道 5/5·钉阈与反证 %d 档）' % len(probes) if bad == 0
+    print('selftest: ' + ('ALL GREEN（好样 1 枚·坏样五道 5/5·钉阈与反证 %d 档）' % n_probes if bad == 0
                           else f'{bad} 条不合期望'))
     return 1 if bad else 0
 

@@ -16,7 +16,7 @@
 
 **分母单独挂源。** 总股本这个分母本身也要挂公告与检索日——不同时点总股本不一样（定增、回购注销都会改），拿错时点的分母，这一整节的占比全错。所以二节总股本行有自己的一枚锚，四节每轮两枚不同号锚，分子分母各挂一处。
 
-**离线夹具。** `scripts/fixtures/` 内 1 枚好样 `good-lockup.md` ＋ 6 枚坏样（`bad-struct` / `bad-anchor` / `bad-redline` / `bad-miss` / `bad-pct` / `bad-boundary`），每枚只发它自己那道码。`bash scripts/fixtures/run_fixtures.sh` 三档：自测 13 条内置夹具、样例逐枚对码、边界逐行替换（含两条反证：写了口径的自算不红、`[待人工]` 只豁免自己那句）。
+**离线夹具。** `scripts/fixtures/` 内 1 枚好样 `good-lockup.md` ＋ 6 枚坏样（`bad-struct` / `bad-anchor` / `bad-redline` / `bad-miss` / `bad-pct` / `bad-boundary`），每枚只发它自己那道码。`bash scripts/fixtures/run_fixtures.sh` 分三组跑：内置判据自测／样例逐枚对码／边界逐行替换（含两条反证：写了口径的自算不红、`[待人工]` 只豁免自己那句）。档数与不合数由末行按当场实跑现算报出，本文档不另写一个数。
 
 **零通道也能跑。** 没有 `CUE_API_KEY` 时本包不产出内容，只用 `scripts/make_outline.py` 把用户手上的解禁清单排成骨架；骨架必然红在占位行上，这是设计。
 

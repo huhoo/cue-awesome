@@ -51,9 +51,13 @@ Total share capital — the **denominator itself** — needs its own announcemen
 List the catalog, take the group's routing address from it, confirm the tools are present, then fetch announcements and original-text parses before writing:
 
 ```bash
+# 1. install
+npx skills add huhoo/cue-awesome --skill cn-lockup-expiry-pressure
+
+# 2. list the catalog, take the group's routing address
 CATALOG="https://cuecue.cn/api/mcp-catalog"
 curl -s "$CATALOG" | head -c 2000
-# take the group's routing address from the catalog, confirm the tools are present
+# 3. confirm the tools are present
 curl -s -X POST "$ROUTING_URL" \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
@@ -79,7 +83,7 @@ You can also run it without the channel: with zero channel this package only lay
 
 ## 5. Boundaries and non-promises
 
-- This registers the **future expiry timetable** and two checkable ratios (share of total capital, cost band). It is not a view on the share price.
+- This registers the **future expiry timetable** and two checkable quantities (share of total capital, cost band). It is not a view on the share price.
 - An unlock means the lock-up expired and shares became tradable; **whether to sell is the holder's decision**. This package writes neither "unlock means dumping" nor "guaranteed cash-out", and never "selling pressure".
 - Whether a round's pressure is big or small, and where the price goes afterwards: `[待人工]`. This package does not conclude that and does not pretend an objective threshold exists.
 - No research notes, news or forum posts. A fact without an announcement link and a retrieval date does not enter the calendar.
@@ -124,5 +128,5 @@ You can also run it without the channel: with zero channel this package only lay
 - `SKILL.en.md` — the English face of the same contract
 - `scripts/check_lockup.py` — five lanes, zero network
 - `scripts/make_outline.py` — lays an announcement list out as a shaped skeleton; runs with zero channel
-- `scripts/fixtures/run_fixtures.sh` — three-tier offline self-check, thirty seconds, zero network, zero billing
+- `scripts/fixtures/run_fixtures.sh` — offline self-check, thirty seconds, zero network, zero billing; the last line reports the tier count it actually ran, so no document hardcodes it
 - `CHANGELOG.md` — versions and known limits

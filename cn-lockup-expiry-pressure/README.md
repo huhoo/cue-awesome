@@ -48,12 +48,16 @@ python3 scripts/check_lockup.py 你的解禁稿.md
 
 ## 三、快速开始
 
-先列目录，再按目录里的路由地址确认工具在场，取到公告与原文解析后再落笔：
+先装上，再列目录，然后按目录里的路由地址确认工具在场，取到公告与原文解析后再落笔：
 
 ```bash
+# 1. 装上
+npx skills add huhoo/cue-awesome --skill cn-lockup-expiry-pressure
+
+# 2. 列目录，取本组路由地址
 CATALOG="https://cuecue.cn/api/mcp-catalog"
 curl -s "$CATALOG" | head -c 2000
-# 从目录里取本组的路由地址，确认工具在场
+# 3. 确认工具在场
 curl -s -X POST "$ROUTING_URL" \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
@@ -79,7 +83,7 @@ python3 scripts/make_outline.py 清单.jsonl 骨架.md
 
 ## 五、边界与不承诺
 
-- 本件登记的是**未来解禁的时间表**与两个可查的比值（占总股本比、成本区间），不是对股价的判断。
+- 本件登记的是**未来解禁的时间表**与两个可查的量（占总股本比、成本区间），不是对股价的判断。
 - 解禁＝限售到期可流通，**是否减持是股东的事**。本件不写「解禁即抛」「必然套现」，也不写「抛压」。
 - 解禁压力算大还是小、解禁后股价怎么走：`[待人工]`，本件不下这个结论，也不假装有个客观阈值。
 - 不转述研报、新闻、股吧。没有公告链接与检索日的事实不进日历。
@@ -124,5 +128,5 @@ python3 scripts/make_outline.py 清单.jsonl 骨架.md
 - `SKILL.en.md` —— 英文面，同一份契约
 - `scripts/check_lockup.py` —— 五道机检，零网络
 - `scripts/make_outline.py` —— 把公告清单排成带形状的骨架，零通道也能跑
-- `scripts/fixtures/run_fixtures.sh` —— 三档离线自检，三十秒，零网络零计费
+- `scripts/fixtures/run_fixtures.sh` —— 离线自检，三十秒，零网络零计费；档数由末行现算报出，不在文档里写死
 - `CHANGELOG.md` —— 版本与已知边界

@@ -4,14 +4,68 @@
 
 - 改因（lead 第 15 轮派单，我给逐条落实）：平台全站下载榜显示真正有人装的是**文档格式工具**这一层（`word-docx` 96,499 下载／`nano-pdf` 123,553），而本件能力已具备、亲跑 PASS，却搜 `word`／`docx`／`convert` 都搜不到——`displayName` 是「表格还原」、`summary` 首句是「把 Omni 解析结果重建」。**陌生用户既不知道 Omni 是什么，也不会用「表格」去搜一个 Word 转换件。**
 - **先实测索引边界，再动手**（lead 先后给过两版互相推翻的要求，我按第二版为准，并自己复测）：
-  `GET https://clawhub.ai/api/v1/search?q=<词>&limit=100` 逐词对靶。**索引面＝`slug` 与 `displayName`；`summary`／`description`／`topics` 不进检索**——靶 `cue-deep-research` 的 summary 词「溯源」命中数 1 但不是它；`gzh-comment-export` 的 displayName 里就有「Markdown 归档」，且它的 summary 里的独有词也命中，两者同时成立说明命中来自 displayName；本件 description 里的「页锚点」「多源证据」「表格脚注溯源」三个独有串命中数**全为 0**，是本件自己的反证。`topics` 另一组反证：`docx-export` 只有本件与 6 枚别件，其中 `md-2-word` 的 topics 为空，命中不来自 topics。
+  `GET https://clawhub.ai/api/v1/search?q=<词>&limit=100` 逐词对靶。**当时的结论是「索引面＝`slug` 与 `displayName`，`summary`／`description`／`topics` 不进检索」——这句话 2026-11-10 复查后确认是错的，更正见本节末尾「索引面更正」那一条。** 记下当时的证据只为留痕：本件 description 里的「页锚点」「多源证据」「表格脚注溯源」三个独有串命中数全为 0；`topics` 词 `docx-export` 能命中本件。当时的推断是「description 不进、topics 也不进」，两条如今都被推翻。
 - **平台硬顶两件事（写死在这里防后人白跑）**：① 单次最多返回 **100 条**，`limit>100` 无效，无 `cursor`／`offset`／翻页；② 不按下载排序——`word` 池 #2 dl=443、#99 dl=6007。故「改名后能命中 markdown/word/md」这类判据在池子稠密时**不可达**，连榜首竞品也做不到（`markdown-to-word` 是 `markdown to word` 的第 1 名，却在 `word` 池里不存在、在 `markdown` 池排 97）。不许拿这种判据当验收。
 - **改名（唯一有效杠杆）**：`displayName: "表格还原"` → **`"Markdown 转 Word · MD 转 DOCX（表格还原）"`**（长度 33）。保留「表格」二字——它是 `q=表格` 的**第 1 名**（该池 10 条），改名不得丢这个位置。同时并置两种写法（`Markdown…Word` 与 `MD…DOCX`），理由是按池子分别取位而不是赌一个：`markdown` 池稠密（100 条满），`md` 池次之，`docx` 池本件现在就在（改前 #95）。
 - **summary ≤80 与 description ≤300（平台硬限制，与索引无关）**：summary 64→**57**（解析后字符，非字节）；description 299→**244**。`Triggers:` 行按 lead 追加要求逐字含 `转成 word`／`导出 docx`／`生成 Word 文档`／`md 转 docx`／`markdown to word`／`md2word`／`md2docx`，另加 `表格还原`／`公文排版`／`汇报 PPT`。**说明**：Triggers 在 description 里，不进索引——写全不影响命中，留着是为贴渠道规范与未来索引模型变动的余量，不宣称它当前有用。
 - **首屏（这条影响装完能不能跑起来，与搜不搜得到无关）**：新增「## 三分钟上手：不装 omni-reader 也能用」整节，置于「## 前置条件」之前，贴出两条命令（出文档＋自检）并写明这条路上缺什么（源页锚点分页／逐字定位／时间戳与说话人标注／多源证据附录）。原正文把「连解析腿」写在最前，陌生读者在第 31 行就会以为必须先配通道。
   **一处自纠（不记就查不出）**：我第一版把「不需要任何通道」放在第一个 `##` 之前的导语区，`firstscreen_probe.py` 判据甲（导语区禁绕开句）**仍报 0 命中**——不是我合规，是那句话的措辞不在判据甲那 6 条正则里（`不装也能跑|不装不报错|不装 Cue|不装Cue|无需 ?key|没有 ?key 也`）。**判据旁路不等于合规**，所以我改了形制：导语区只写卖点与差异，绕开句落在 `##` 之后的独立小节里，并同句写代价（判据丙）。改后 甲乙丙 三判据现读 `甲命中行=0 乙缺枚数=0 丙降级无代价行=0`。
 - **未动（逐项点名）**：`scripts/build_docx.py`／`render_html.py`／`render_pptx.py`／`validate_docx.py`／`validate_html.py`／`validate_pptx.py` 六支脚本一字节未改；`consumes: [parsed-doc]`／`inputs`／`produces` 四枚未改（本件确实消费 parsed-doc，那是场景②③的真相；本版做的是让场景①露出水面，不是假装它不需要通道）；`slug`、两条安装式、判定与产出契约、机检码集一律未改。
-- **前后位置实测**（脚本 `verify/omni2docx-face/query_positions.py`，8 个查询各一次；`before` 为店内 v0.6.19 的现读，`after` 必须在 lead 发布之后重跑才有意义——店侧 `displayName` 只在发布后变，仓内改完立刻跑必然与 before 同值。**本条目落笔时 after 尚未可测，不许把仓内值冒充店侧值**）：before 现读 `markdown ×`｜`md ×`｜`word ×`｜`docx #95`｜`表格 #1`（池 10）｜`表格还原 #1`（池 1）｜`markdown to word ×`｜`md to docx ×`。
+- **前后位置实测**（脚本 `verify/omni2docx-face/query_positions.py`，8 个查询各一次，三次连跑结果一致）。落地判据按 lead 定义两条同时满足（`latest=0.6.20` 且店侧 `displayName` 已成新名），先证落地再测，不拿仓内值冒充店侧值：
+
+  | 查询 | 改前 | 改后 | 池 | score（改前→改后） |
+  |---|---|---|---|---|
+  | `markdown` | × | **#17** | 100 | 无 → 5095 |
+  | `md` | × | × | 100 | — |
+  | `word` | × | × | 100 | — |
+  | `docx` | #95 | **#27** | 100 | 3060 → 5095 |
+  | `表格` | #1 | #1 | 10 | 5095 → 5095 |
+  | `表格还原` | #1 | #1 | 1 | 6110 → 5095 |
+  | `markdown to word` | × | × | 10 | — |
+  | `md to docx` | × | × | 2 | — |
+
+- **实测读法（三条，都是本件自己量出来的，写死在此防后人误读）**：
+  ① `docx` 从 #95 升到 #27：**进了池、位置前移，这一格自证改名生效**。
+     **不解释 score 为什么会从 3060 变 5095**——`score` 是平台的相关性分数，数值含义未知（见下条更正），
+     本件不拿它当机制说明。
+  ② `md`／`word` 两池改后仍是 ×，**是池子被截断不是没匹配**：两池都返回满 100 条，本件落在 100 名之外。
+     旁证：换窄一点的查询立刻出现——`md docx` **#2**、`markdown docx` **#2**、`markdown word` **#3**、`MD 转 DOCX` **#1**。
+     所以本条**不改写为「命中 md/word」**，只写「进了更窄查询的档内」。
+  ③ `表格还原` 名次没掉（池内仍 #1），只是 score 从 6110 掉到 5095。名不再是那四个字，全等档自然让出——
+     这是改名的已知代价，记在此处。
+- **一处归因更正（重要，别沿用我写错的那版）**：本条最初写过「3060＝只有 slug 含词、5095＝displayName 含词」，
+  并称这是 lead 定案的档位表。**那张表 lead 第 45 轮已撤回，是错的**，反证三条：`md` 池 4080 档里有
+  `md2pdf-cjk`（displayName「Markdown to PDF (CJK)」不含 `md`）；`docx` 池 3060 档里有 5 枚 slug 与 displayName
+  都不含 `docx`；`score` 里还存在 `1000.5694861412048` 这种连续值——它不是「含词组合」的编码。
+  **结论（docx 进池并前移）成立，归因用错了机制。** 以后不引那张表。
+- **检索匹配的真实规则（lead 第 45 轮独立复验后定案，我这边对照复跑一致）**：
+  查询被**切成词，每个词都要在 `displayName` 或 `slug` 里出现，不要求连续短语**。
+  同一枚件 × 不同查询的对照（`verify/omni2docx-face/positions-narrow.json`，9 查询两次连跑一致）：
+
+  | 查询 | 位置 | 返回 | 判读 |
+  |---|---|---|---|
+  | `markdown to word` | × | 10 | 真未匹配（池未满）——名里没有 `to` |
+  | `markdown 转 word` | #2 | 2 | 命中 |
+  | `Markdown转Word` | #2 | 7 | 命中（无空格连写） |
+  | `markdown word` | #3 | 56 | 命中（两词都在） |
+  | `markdown docx` | #2 | 65 | 命中 |
+  | `md docx` | #2 | 5 | 命中 |
+  | `to word` | × | 30 | 真未匹配——名里没有 `to` |
+  | `转 word` | #2 | 4 | 命中 |
+  | `Word 文档` | × | 10 | 真未匹配——名里没有 `文档` |
+
+  **判读口径写死**：`position=null` 且 `returned<100` ⇒ 真未匹配；`returned==100` ⇒ 池满截断，**不可判**未匹配。
+  三条 × 全部 `returned` 远小于 100，各自恰好缺一个查询词，与规则逐条吻合。
+- **索引面更正（2026-11-10 复查，推翻上面的「只索引 slug/displayName」）**：那条是我从**本件一枚件**上归纳出来的，没做第三方对照就写进了这里。
+  **description／summary 确实进索引**，第三方可复现：`epub-to-pdf-skill` 用只在 summary 里的 `ebooklib` → `#1`（池 1）；`md-to-pdf-advanced` 用 `wkhtmltopdf` → `#2`（池 2）；`md2pdf-cjk` 用 `weasyprint` → `#2`（池 4）；混查 `OPML hub` → `#1`。
+  **真正的情况是：本件在 description 层检索不到**——`md2word`（池 3）、`md2docx`（池 1）、`omni-reader`（池 1）、`Triggers`（池 43）全部 ×，池只有 1 条还不命中，**排除 100 条截断**；同组织 `cue-cn-working-capital-quality` 用 `Triggers` 能命中 `#9`，**排除账号整体被排除**。
+  这里只说观察，不说机制：「没进索引」是推断，我没有看到索引内部；机制（发布时未带／这条记录索引构建失败／其他）**不下结论**。
+  本件 `slug`／`displayName` 那一层完全正常（`markdown` #17、`docx` #27、`表格` #1、`表格还原` #1），坏的只有 description／summary 这一层。
+  **教训**：把「在一枚件上观察到的现象」写成「平台规则」是错的，写规则前必须拿第三方对象做对照。
+- **score 分档（自己按 14 个池子全量重算，不引任何外部表）**：名字含该词（整词）→ **5095**；名字含该词（子串）→ 5095 或 **4080**；`displayName` 全等 → **6110**；`slug` 全等 → **6120**；**只在 `topics` → 3060**；**只在 description/summary → 2040**。
+  这条能解释 lead 撤回旧表时给的三条反证：`md2pdf-cjk` 在 `md` 池 4080 是**slug 以 `md` 开头**（子串命中）；`docx` 池 3060 那 5 枚的 **topics 里都有 `docx`**；`1000.5x` 是「词都在 description、名字里没有」的低相关档。
+  **旧表（含「4080=?」「2040=两边都不含」）仍作废，不引。**
+- **一处落盘说明（不许当成没发生）**：上表是**发布之后**才测得到的，这条 CHANGELOG 段落是**事后补进同一个版本条**的——店内 0.6.20 的随包件是在此之前切的，故**店侧这份 CHANGELOG 的正文比仓内少这一段**。面字段（displayName／summary／description）、版号与脚本两处完全一致，差异只在这段测后记录，不影响任何人照装照跑。如果将来要重发同一版号，这段会一并进去。
 - 号序与槽位：0.6.19 → 0.6.20（对外名形与首屏露出＝patch，非能力面变更）。本包版本位一处——技能面 frontmatter 那枚。
 
 ### 0.6.19 — 2026-11-02（可搜词前置：把「表格」放到卡面名的词首，非能力面变更——能力句、契约、机检、slug 与安装式一字未动）
