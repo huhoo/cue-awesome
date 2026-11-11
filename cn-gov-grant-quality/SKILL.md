@@ -1,10 +1,10 @@
 ---
 name: cn-gov-grant-quality
 slug: cue-cn-gov-grant-quality
-displayName: "政府补助与利润依赖·逐条挂源"
+displayName: "政府补助 · 递延收益 · 利润依赖"
 summary: "把政府补助台账逐条挂源：项目、金额、确认依据、与利润的占比，占比只认披露写的、不自己除。"
 description: "A股政府补助台账：补助项目、金额、确认时点与依据、计入损益还是递延、占利润比例五项逐项登记，每项挂「」原句与锚；占利润比例与占比只认披露值，不自己除。机检五道，零网络。Do NOT use for: 利润表逐数点评（走 cn-earnings-note）、税务政策口径（走 tax-policy-card-cn）、政策影响链（走 policy-impact-cn）、盈利质量总评、评级目标价。Triggers: 政府补助 / 补助计入损益 / 利润依赖 / 递延收益 / 补助占比"
-version: "0.1.0"
+version: "0.2.0"
 license: MIT
 consumes:
   - parsed-doc
