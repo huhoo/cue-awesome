@@ -4,7 +4,7 @@ slug: cue-cn-cash-flow-quality
 displayName: "Cash-Flow Quality · Every Figure Sourced (现金流质量)"
 summary: "Cash-flow quality: three flows, net-cash and collection ratios, FCF; sourced."
 description: "Three cash-flow statements, net-cash and collection ratios, FCF; each figure quoted with anchor and [S#]. Ratios only from disclosed text, else flagged with numerator and denominator sources. No fraud calls, forecasts or ratings. Triggers: cash flow / net-cash ratio / collection ratio / FCF"
-version: "0.1.0"
+version: "0.2.0"
 license: MIT
 tags: [cash-flow, net-cash-ratio, collection-ratio, free-cash-flow, indirect-method]
 ---
@@ -56,6 +56,12 @@ curl -s -X POST "$ROUTING_URL" \
 
 ## 5. Zero-channel path
 
+With no data file at all you can still see what the deliverable looks like:
+
+```bash
+python3 scripts/check_cash_flow.py --demo
+```
+
 `scripts/make_outline.py` builds a skeleton from your material listing — it never needs a parsed doc:
 
 ```bash
@@ -66,4 +72,4 @@ Each line needs `title`, `url` and `asof` (`YYYY-MM-DD`). Bad lines are named on
 
 ## 6. Files
 
-`SKILL.md` / `SKILL.en.md` / `README.md` / `README.en.md` / `CHANGELOG.md` / `scripts/check_cash_flow.py` / `scripts/make_outline.py` / `scripts/fixtures/`.
+`SKILL.md` / `SKILL.en.md` / `README.md` / `README.en.md` / `CHANGELOG.md` / `scripts/check_cash_flow.py` / `scripts/make_outline.py` / `scripts/fixtures/` / `tests/test_cash_flow.py`.

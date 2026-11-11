@@ -8,18 +8,39 @@
 
 ---
 
-## 一、打开就干：三步
+## 一、三十秒跑通（零输入）
+
+不给任何数据文件，也能跑出一份完整合规的成品，看它长什么样、判据怎么打：
+
+```bash
+python3 scripts/check_cash_flow.py --demo
+```
+
+把这份样例存下来再跑一遍机检，它能自己过：
+
+```bash
+python3 scripts/check_cash_flow.py --demo > 样例现金流稿.md
+python3 scripts/check_cash_flow.py 样例现金流稿.md
+# → 样例现金流稿.md 结论：五道全过（零发条）
+```
+
+接着换成你自己那份稿子：
+
+```bash
+python3 scripts/check_cash_flow.py 你的现金流稿.md
+```
+
+退码 `0` 全过、`1` 有发条、`2` 用法错、`3` 读不到文件或空稿。
+
+### 拿不到成品时，从原文开始的三步
 
 1. **定主体与报告期**，拿到年报/半年报原文（现金流量表、合并利润表、现金流量表补充资料三处）。
 2. **每节抄事实，连原句一起抄**：一个数 = 一行，行末挂 `「原句」〔锚：页/表〕[S#]`。
 3. **跑一遍自检**，红一条改一条：
 
 ```bash
-python3 scripts/check_cash_flow.py 你的现金流稿.md
 python3 scripts/check_cash_flow.py --selftest      # 12 条内置夹具自检
 ```
-
-退码 `0` 全过、`1` 有发条、`3` 读不到文件或空稿。
 
 ### 先确认通道在场（可选）
 
@@ -105,19 +126,34 @@ python3 scripts/make_outline.py --selftest       # 7 条内置夹具
 
 ---
 
-## 七、跑夹具
+## 七、跑夹具与测试
 
 ```bash
 bash scripts/fixtures/run_fixtures.sh
+python3 tests/test_cash_flow.py
 ```
 
 三档：机检自测 / 好样坏样逐枚单跑 / 在好样上逐行替换做正反对照（该红的红、该不红的不红）。零网络、零计费，产物只落临时目录，跑完即删。
 
 末行自报「档数=3｜不合=N｜不可判=N」；退码 `0` 全过、`1` 有不合、`3` 取值域故障。
 
+`tests/` 跑的是外壳属性——`--help` 退 0、无参退 2、缺文件或空稿退 3、`--demo` 产物自过机检且逐字节可复现且与好样夹具同源、空清单不出空壳、埋点落盘且失败静默。
+
 ---
 
-## 八、素材从哪来
+## 八、首次运行埋点
+
+入口脚本解析参数成功后、干正事之前，会往 `~/.cue-usage/<slug>-<日期>` 落一枚**空文件**。
+
+**为什么要它：** 平台的两个下载计数器都不可信——新 listing 上架首 48 小时会被一次性播种 50~60 的初始计数，那不是用户下载。本地这枚文件是本件唯一能证明「真有人装上并跑过」的证据。
+
+**它不会碍事：** 任何失败（家目录只读、配额满、无 HOME）都静默跳过，不报错、不改退码、不吐一句杂音。同一天跑多次只留一枚。
+
+要清掉：`rm -rf ~/.cue-usage`。
+
+---
+
+## 九、素材从哪来
 
 - **用户直供**：手头的年报 PDF、公告，走 `+parse` 解析。
 - **通道取证**：配 `CUE_API_KEY` 后可走财报检索与原文解析。装好 skill ≠ 已配凭据 ≠ 通道已连，三层分开看。
@@ -127,11 +163,12 @@ bash scripts/fixtures/run_fixtures.sh
 
 ---
 
-## 九、文件
+## 十、文件
 
 | 文件 | 作用 |
 |---|---|
 | `SKILL.md` / `SKILL.en.md` | 中英两面技能说明与机检契约 |
-| `scripts/check_cash_flow.py` | 五道机检；`--selftest` 跑内置夹具 |
+| `scripts/check_cash_flow.py` | 五道机检；`--selftest` 跑内置夹具，`--demo` 出样例 |
 | `scripts/make_outline.py` | 材料清单 → 骨架；`--selftest` 跑内置夹具 |
-| `scripts/fixtures/` | 好样 1 + 坏样 5 + runner |
+| `scripts/fixtures/` | 好样 1 + 坏样 5 + 三档 runner |
+| `tests/test_cash_flow.py` | 包级测试（入口契约、零输入、埋点） |

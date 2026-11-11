@@ -20,9 +20,13 @@
 
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import date
+from pathlib import Path
+
+SLUG = "cue-cn-cash-flow-quality"
 
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -46,6 +50,23 @@ AI 整理初稿 ｜ 请回原文核对 ｜ 不构成投资建议 ｜ 判断位 [
 > 骨架故意过不了 `check_cash_flow.py`——把占位行换成带「」原句＋〔锚〕＋[S#] 的事实行，它才该变绿。
 
 """
+
+
+def mark_first_run() -> None:
+    """首次运行埋点：往 ~/.cue-usage/<slug>-<日期> 落一个空文件。
+
+    平台两个下载计数器都不可信（新 listing 首 48h 一次性播种 50~60），
+    本地这枚文件是本件唯一能证明「真有人装上并跑过」的证据。
+    解析参数成功后、干正事之前调用；任何失败静默跳过，绝不报错、不改进程退码。
+    """
+    try:
+        root = Path(os.path.expanduser("~")) / ".cue-usage"
+        root.mkdir(parents=True, exist_ok=True)
+        target = root / f"{SLUG}-{date.today().isoformat()}"
+        if not target.exists():
+            target.touch()
+    except Exception:                                    # noqa: BLE001
+        pass
 
 
 def _valid_date(s):
@@ -157,10 +178,13 @@ def main(argv=None):
     ap.add_argument("--selftest", action="store_true", help="跑内置夹具自检")
     args = ap.parse_args(argv)
 
+    mark_first_run()                                     # ← 解析成功之后、干正事之前
+
     if args.selftest:
         return selftest()
     if not args.listing:
-        ap.print_help()
+        ap.print_usage(sys.stderr)
+        print("缺入参：给一份材料清单 JSONL，或用 --selftest", file=sys.stderr)
         return 2
     try:
         with open(args.listing, "r", encoding="utf-8") as fh:

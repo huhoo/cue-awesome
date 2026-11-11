@@ -8,18 +8,39 @@ The income statement says how much was earned. This skill says whether **the mon
 
 ---
 
-## 1. Start here: three steps
+## 1. Thirty seconds (zero input)
+
+With no data file at all, produce a complete, compliant sample to see what the deliverable looks like and how the checks behave:
+
+```bash
+python3 scripts/check_cash_flow.py --demo
+```
+
+Save that sample and run the checker on it — it passes itself:
+
+```bash
+python3 scripts/check_cash_flow.py --demo > sample.md
+python3 scripts/check_cash_flow.py sample.md
+# → sample.md 结论：五道全过（零发条）
+```
+
+Then point it at your own draft:
+
+```bash
+python3 scripts/check_cash_flow.py your-note.md
+```
+
+Exit codes: `0` all clear, `1` findings raised, `2` usage error, `3` file unreadable or empty.
+
+### Building a draft from the source report
 
 1. **Fix the subject and the reporting period**, and get the original report — three places matter: the cash-flow statement, the consolidated income statement, and the supplementary cash-flow notes.
 2. **Copy facts with their sentences**: one figure = one line, ending in `「quote」〔anchor: page/table〕[S#]`.
 3. **Run the checker** and fix whatever turns red:
 
 ```bash
-python3 scripts/check_cash_flow.py your-note.md
 python3 scripts/check_cash_flow.py --selftest      # 12 built-in fixtures
 ```
-
-Exit codes: `0` all clear, `1` findings raised, `3` file unreadable or empty.
 
 ### Confirming the channel is present (optional)
 
@@ -105,19 +126,34 @@ python3 scripts/make_outline.py --selftest       # 7 built-in fixtures
 
 ---
 
-## 7. Running the fixtures
+## 7. Fixtures and tests
 
 ```bash
 bash scripts/fixtures/run_fixtures.sh
+python3 tests/test_cash_flow.py
 ```
 
 Three tiers: checker self-test / good and bad samples run one by one / line-by-line substitution on the good sample as a positive-and-negative control. Zero network, zero billing; artifacts land only in a temp directory and are deleted afterwards.
 
 The last line reports `档数=3｜不合=N｜不可判=N`; exit `0` all pass, `1` a mismatch, `3` a value-domain fault.
 
+The tests cover the shell contract — `--help` exits 0, no argument exits 2, missing file or empty draft exits 3, `--demo` output passes its own checker, is byte-reproducible and is identical to the good fixture, an empty listing emits no shell, and the beacon lands while failing silently.
+
 ---
 
-## 8. Where material comes from
+## 8. First-run beacon
+
+After argument parsing succeeds and before any real work, the entry scripts drop an **empty file** at `~/.cue-usage/<slug>-<date>`.
+
+**Why:** both platform download counters are unreliable — a new listing is seeded with 50–60 initial counts in its first 48 hours, and that is not people downloading. This local file is the only evidence this piece has that someone actually installed it and ran it.
+
+**It never gets in the way:** any failure (read-only home, full quota, no `HOME`) is skipped silently — no error, no exit-code change, not a single line of noise. Running it several times in one day still leaves one file.
+
+To clear it: `rm -rf ~/.cue-usage`.
+
+---
+
+## 9. Where material comes from
 
 - **User-supplied**: annual reports and announcements you already have, via `+parse`.
 - **Channel retrieval**: with `CUE_API_KEY` set, report search and original-text parsing become available. Skill installed ≠ credential configured ≠ channel connected — three separate things.
@@ -127,11 +163,12 @@ This skill issues no requests and pays for nothing; consumption is reported as t
 
 ---
 
-## 9. Files
+## 10. Files
 
 | File | Purpose |
 |---|---|
 | `SKILL.md` / `SKILL.en.md` | Chinese and English faces with the check contract |
-| `scripts/check_cash_flow.py` | The five checks; `--selftest` runs the built-in fixtures |
+| `scripts/check_cash_flow.py` | The five checks; `--selftest` runs the fixtures, `--demo` prints the sample |
 | `scripts/make_outline.py` | Listing → skeleton; `--selftest` runs the built-in fixtures |
-| `scripts/fixtures/` | 1 good + 5 bad + the runner |
+| `scripts/fixtures/` | 1 good + 5 bad + the three-tier runner |
+| `tests/test_cash_flow.py` | Package tests (entry contract, zero input, beacon) |

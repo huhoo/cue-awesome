@@ -152,6 +152,20 @@ if [ "$RC" -eq 3 ]; then ok "档三 empty 空稿 rc=3"; else no "档三 empty �
 run_check "$TMP/does-not-exist.md"
 if [ "$RC" -eq 3 ]; then ok "档三 nofile 缺文件 rc=3"; else no "档三 nofile 缺文件 rc=$RC 应 3"; fi
 
+# 零输入可跑：--demo 必须产出可判对错的成品，且该成品自己过机检
+d="$TMP/demo.md"
+"$PY" -B "$CHECK" --demo > "$d" 2>"$TMP/demo.err"
+if [ ! -s "$d" ]; then
+  no "档三 --demo 未产出内容（stderr: $(head -1 "$TMP/demo.err")）"
+else
+  run_check "$d"
+  if [ "$RC" -eq 0 ]; then
+    ok "档三 --demo 产出 $(wc -c < "$d") 字节且自过机检 rc=0"
+  else
+    no "档三 --demo 产物自身 rc=$RC ｜ $(codes_of "$OUT")"
+  fi
+fi
+
 # ---------------------------------------------------------------- 末行
 say "——"
 say "档数=$tiers（由上面逐档现报）｜不合=$bad｜不可判=$unk"

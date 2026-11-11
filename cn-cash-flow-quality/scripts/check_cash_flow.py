@@ -5,6 +5,7 @@
 用法：
     python3 scripts/check_cash_flow.py <现金流稿>.md
     python3 scripts/check_cash_flow.py --selftest
+    python3 scripts/check_cash_flow.py --demo     打印一份完整合规样例（零输入可跑）
 
 道一 CF-STRUCT 形制
   头部（第一个 `## ` 之前）四件自标逐字在位：AI 整理初稿／请回原文核对／不构成投资建议／判断位 [待人工]；
@@ -39,12 +40,17 @@
   「期末现金及现金等价物余额」与「货币资金」在同一行被写成相等（＝／等于／即／相同／一致）一律发——
   两者不是同一个数，受限资金与等价物范围都不同。
 
-退码：0 全过 / 1 有发条 / 3 读不到文件、缺参数或空稿。
+退码：0 全过 / 1 有发条 / 2 用法错（缺参数） / 3 读不到文件或空稿。
 """
 
 import argparse
+import os
 import re
 import sys
+from datetime import date
+from pathlib import Path
+
+SLUG = "cue-cn-cash-flow-quality"
 
 CODES = ("CF-STRUCT", "CF-QUOTE", "CF-NOSELF", "CF-GAP", "CF-LINE")
 
@@ -110,6 +116,23 @@ SCOPE_RULES = (
     (("分红方案", "回购计划"),
      "改走 cn-shareholder-return：分红与回购登记是那一件"),
 )
+
+
+def mark_first_run() -> None:
+    """首次运行埋点：往 ~/.cue-usage/<slug>-<日期> 落一个空文件。
+
+    平台两个下载计数器都不可信（新 listing 首 48h 一次性播种 50~60），
+    本地这枚文件是本件唯一能证明「真有人装上并跑过」的证据。
+    解析参数成功后、干正事之前调用；任何失败静默跳过，绝不报错、不改进程退码。
+    """
+    try:
+        root = Path(os.path.expanduser("~")) / ".cue-usage"
+        root.mkdir(parents=True, exist_ok=True)
+        target = root / f"{SLUG}-{date.today().isoformat()}"
+        if not target.exists():
+            target.touch()
+    except Exception:                                    # noqa: BLE001
+        pass
 
 
 def _norm_pct(tok):
@@ -556,6 +579,10 @@ OK_FCF_DECLARED = GOOD.replace(
     "- 自由现金流为 3,140.00 万元〔自算〕经营现金流取经营活动产生的现金流量净额 123,400,000.00 元 [S1]｜减项取购建固定资产、无形资产和其他长期资产支付的现金 92,000,000.00 元 [S1]，资本开支即该科目",
     "- 自由现金流为 3,140.00 万元「自由现金流量 31,400,000.00 元」〔锚：2025 年年报·第 61 页·非财务信息披露〕[S3]")
 
+# 零输入样例：直接由 GOOD 派生，不另抄一份——两份会各自漂移，
+# 而用户看到的「成品长什么样」必须永远等于自测里那个「好样」。
+DEMO = GOOD
+
 
 def _codes(text):
     findings, _stats = check_text(text)
@@ -597,13 +624,20 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="现金流质量稿五道机检（零网络）")
     ap.add_argument("path", nargs="?", help="现金流稿 .md 路径")
     ap.add_argument("--selftest", action="store_true", help="跑包内夹具自检")
+    ap.add_argument("--demo", action="store_true", help="打印一份完整合规样例（零输入可跑）")
     args = ap.parse_args(argv)
+
+    mark_first_run()                                     # ← 解析成功之后、干正事之前
 
     if args.selftest:
         return selftest()
+    if args.demo:
+        sys.stdout.write(DEMO)
+        return 0
     if not args.path:
-        ap.print_help()
-        return 3
+        ap.print_usage(sys.stderr)
+        print("缺入参：给一份现金流稿路径，或用 --demo / --selftest", file=sys.stderr)
+        return 2
     try:
         with open(args.path, "r", encoding="utf-8") as fh:
             text = fh.read()
