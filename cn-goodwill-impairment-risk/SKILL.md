@@ -4,7 +4,7 @@ slug: cue-cn-goodwill-impairment-risk
 displayName: "商誉减值风险·逐条挂源"
 summary: "把一份年报或收购公告的商誉科目摘成台账：余额、业绩承诺完成度、减值关键假设、计提，每年数字只认原句。"
 description: "A股商誉科目专项台账：把一份年报或收购公告的商誉科目拆成八节——商誉余额、被收购标的、业绩承诺完成度、减值测试关键假设、本次计提与未计提，每行挂原句与锚；计提金额与比例只认披露原句，卡面不得拿余额减可收回金额自算。缺的逐条写未取到，两向点名。机检 check_goodwill.py 五道：形制／原句与锚／红线／未取到与不得自算／边界，零网络。Do NOT use for: 会不会减值、计提是否充分、评级与目标价、股价预测、重组事件与对价跟踪（走 cn-restructuring-tracker）。Triggers: 商誉减值 / 商誉余额 / 业绩承诺完成度 / 减值测试关键假设 / 计提比例"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes: []
 inputs:

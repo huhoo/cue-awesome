@@ -4,7 +4,7 @@ slug: cue-cn-restructuring-tracker
 displayName: "并购重组进度跟踪·逐条挂源"
 summary: "同一笔A股并购重组的多份公告按时间轴串起来，标停牌到实施各节点与每步变化，每步逐条挂源，缺的逐条点名。"
 description: "A股并购重组跨期进度跟踪：把同一笔交易的多份公告（停牌、预案、草案、问询、过会、核准、实施）按时间轴串成一条线，标每个进度节点、每步的变化（对价、支付、承诺、锁定），每步逐条挂原公告与检索日。机检 check_tracker.py 五道：形制／锚／红线／未取到两向点名／边界，零网络。Do NOT use for: 单份重组文件的条款速读（走 ma-restructuring-terms-cn）、评级与目标价、买卖与时机建议、过会概率判断。Triggers: 重组进度 / 并购重组跟踪 / 重组到哪一步了 / 重组时间轴"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc

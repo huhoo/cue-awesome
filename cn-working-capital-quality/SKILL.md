@@ -4,7 +4,7 @@ slug: cue-cn-working-capital-quality
 displayName: "存货与应收账款质量·逐条挂源"
 summary: "存货、应收、合同资产三块逐条挂原句与锚；周转、增速、占比原句没写就标〔自算〕并交代分子分母。"
 description: "A股营运资本质量登记：存货、应收账款、合同资产三块的余额变化、账龄结构、跌价与坏账计提及转回，逐条挂原句与锚；同比增速、周转天数、占比、账龄结构占比原句没有就必须标〔自算〕并写明分子分母各出自哪句，账面价值不许拿余额减准备自己算。Do NOT use for: 财务造假判断、暴雷预测、评级目标价、建议关注。 Triggers: 存货质量 / 应收账款 / 合同资产 / 账龄结构 / 坏账准备 / 存货跌价准备"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
