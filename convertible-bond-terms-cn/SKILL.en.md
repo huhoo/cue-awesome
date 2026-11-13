@@ -4,8 +4,9 @@ slug: cue-convertible-bond-terms-cn
 displayName: "Convertible Bond Terms Card"
 summary: "Eight verbatim clause cards of a Chinese convertible bond; gains stay [待人工]."
 description: "A-share convertible bond card: one prospectus into eight verbatim clause cards, each with quote and anchor; missing clauses read 未检索到; revision, call and put-back need numeric triggers. Gains, call outcomes and ratings stay [待人工]. Not for advice or arbitrage. Triggers: convertible bond terms"
-version: 0.1.3
+version: 0.1.4
 license: MIT
+consumes: []                     # Explicitly empty: this package reads the user-supplied prospectus directly and consumes no upstream artifact (this is a declaration, not an omission)
 inputs:
   - convertible-bond-document
 produces:

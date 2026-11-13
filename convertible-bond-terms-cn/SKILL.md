@@ -4,8 +4,9 @@ slug: cue-convertible-bond-terms-cn
 displayName: "可转债条款速读"
 summary: "把一份A股可转债募集说明书拆成八项条款逐字卡：规模、利率、转股价、修正、赎回、回售各挂原句与锚，触发条件一律逐字。"
 description: "A股可转债条款速读：输入一份可转债募集说明书或发行公告，产出八项条款逐字卡——发行规模与期限、票面利率与计息、转股价格、转股期与转股条件、向下修正条款、有条件赎回条款、回售条款、担保与评级。每项挂原句＋锚，缺的点名「未检索到」；修正、赎回、回售三项须带数字触发原值，空泛语不算。转股收益、转股价值、是否会被强赎、评级与目标价一律 [待人工]，不出套利结论、不接申购与转股操作。Do NOT use for: 投资建议与申购决策、套利测算、条款编造补全、收益与风险承诺。Triggers: 可转债条款 / 转股价怎么定 / 强赎条件；convertible bond terms card"
-version: "0.1.3"
+version: "0.1.4"
 license: MIT
+consumes: []                     # 显式空：本包直接读用户给的募集说明书／发行公告，不消费任何上游工件（不是漏写）
 inputs:
   - convertible-bond-document
 produces:
