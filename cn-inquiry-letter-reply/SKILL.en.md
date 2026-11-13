@@ -4,7 +4,7 @@ slug: cue-cn-inquiry-letter-reply
 displayName: "Inquiry Letter Reply Checklist (监管问询函)"
 summary: "拆一份监管问询函：问题、要求材料、回复要点、回复文件四栏，逐问对答复，没答的点名。"
 description: "A-share inquiry letter teardown: split a letter into questions, requested materials, reply points and reply documents, each with a quote and anchor; every question matched to its reply, gaps named. Checking only, never drafting. Triggers: inquiry letter / regulatory inquiry / reply checklist"
-version: "0.1.0"
+version: 0.1.1
 license: MIT
 tags: [inquiry-letter, regulatory-inquiry, reply-checklist, disclosure]
 ---

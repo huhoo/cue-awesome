@@ -4,7 +4,7 @@ slug: cue-cn-audit-opinion-cn
 displayName: "Audit Opinion · Every Claim Sourced"
 summary: "Sourced register of one audit report: opinion, basis, KAMs, going concern."
 description: "One audit report into a sourced register: opinion type, basis, key audit matters, going concern. Five offline checks. Not for earnings commentary, ratings or target prices. Triggers: audit opinion / key audit matters / qualified opinion / going concern"
-version: "0.1.0"
+version: 0.1.1
 license: MIT
 metadata:
   openclaw:

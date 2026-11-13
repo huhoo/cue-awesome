@@ -4,7 +4,7 @@ slug: cue-cn-cash-flow-quality
 displayName: "Cash-Flow Quality · Every Figure Sourced (现金流质量)"
 summary: "Cash-flow quality: three flows, net-cash and collection ratios, FCF; sourced."
 description: "Three cash-flow statements, net-cash and collection ratios, FCF; each figure quoted with anchor and [S#]. Ratios only from disclosed text, else flagged with numerator and denominator sources. No fraud calls, forecasts or ratings. Triggers: cash flow / net-cash ratio / collection ratio / FCF"
-version: "0.2.0"
+version: 0.2.1
 license: MIT
 tags: [cash-flow, net-cash-ratio, collection-ratio, free-cash-flow, indirect-method]
 ---

@@ -4,7 +4,7 @@ slug: cue-cn-lockup-expiry-pressure
 displayName: "限售解禁压力·逐条挂源 (Lockup Expiry Pressure)"
 summary: "Chain one stock's future lockup expiries into a dated, sourced calendar."
 description: "A-share lockup expiries as a calendar: date, holder type, shares, share of total capital (denominator sourced separately) and cost band, each row anchored. Do NOT use for: price calls, ratings, target prices, buy-sell advice, past dividends or reductions (go to cn-shareholder-return)."
-version: "0.1.0"
+version: 0.1.1
 license: MIT
 ---
 

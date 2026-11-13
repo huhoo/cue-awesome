@@ -4,7 +4,7 @@ slug: cue-cn-raised-funds-tracker
 displayName: "Raised Funds · Use of Proceeds Tracked"
 summary: "Raised-funds ledger: accounts, project progress, changes, every line sourced."
 description: "One raised-funds report into a sourced ledger: proceeds, escrow accounts, project spend and progress, changes and substitutions. No compliance calls, no ratings. Triggers: raised funds / use of proceeds / project progress / escrow account / capex"
-version: "0.1.0"
+version: 0.1.1
 license: MIT
 metadata:
   openclaw:

@@ -4,7 +4,7 @@ slug: cue-equity-incentive-plan-cn
 displayName: "Equity Incentive Plan Terms Card"
 summary: "Eight verbatim cards of a China incentive plan draft; dilution stays [待人工]."
 description: "A-share incentive plan card: one draft into eight verbatim cards, each with quote and anchor; missing items read 未检索到; grant price needs a per-share amount or pricing ratio, never a date or another item's number. Gain, dilution and calls stay [待人工]. Not for advice. Triggers: incentive plan terms"
-version: "0.1.1"
+version: 0.1.2
 license: MIT
 inputs:
   - incentive-plan-document

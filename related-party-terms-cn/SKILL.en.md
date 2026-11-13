@@ -4,7 +4,7 @@ slug: cue-related-party-terms-cn
 displayName: "Related-Party Transaction Terms Card"
 summary: "Eight verbatim cards of an A-share related-party deal; figures quote the filing."
 description: "A-share related-party card: one announcement or agreement into eight verbatim items with quote and anchor; gaps read 未检索到; price and quota need their own figure, not a prior-period or book-value one; recusal and independent-director form registered, not judged; fairness stays [待人工]. Triggers: 关联交易条款"
-version: "0.1.0"
+version: 0.1.1
 license: MIT
 inputs:
   - related-party-transaction-document

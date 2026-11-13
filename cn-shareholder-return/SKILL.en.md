@@ -4,7 +4,7 @@ slug: cue-cn-shareholder-return
 displayName: "Shareholder Return Panorama · Dividend · Buyback · Reduction"
 summary: "Split an A-share shareholder-return filing into eight verbatim cards."
 description: "Shareholder-return card: split dividend, buyback, reduction and pledge filings into eight verbatim cards, each with the filing's sentence and anchor; gaps go to a missing-data list; judgement stays human. Do NOT use for: buy/sell advice, return evaluation, price prediction."
-version: "0.1.1"
+version: 0.1.2
 license: MIT
 consumes: []
 inputs:

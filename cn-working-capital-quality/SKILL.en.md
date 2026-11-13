@@ -4,7 +4,7 @@ slug: cue-cn-working-capital-quality
 displayName: "存货与应收账款质量·逐条挂源"
 summary: "Working-capital quality: inventory, receivables, contract assets, anchored."
 description: "Working-capital quality: inventory, receivables, contract assets, each anchored to the filing's sentence. Turnover, growth and ratios not stated are tagged self-computed with numerator and denominator; book value never balance minus provision. Triggers: 存货质量 / 应收账款 / 合同资产 / 账龄结构 / 坏账准备 / 存货跌价准备"
-version: "0.1.0"
+version: 0.1.1
 license: MIT
 consumes:
   - parsed-doc

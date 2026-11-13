@@ -4,7 +4,7 @@ slug: cue-cn-gov-grant-quality
 displayName: "Government Grants · Deferred Income · Profit Reliance"
 summary: "Gov-grant ledger: projects, amounts, accounting, share of profit — all sourced."
 description: "One annual report's government grants into a sourced ledger: projects, amounts, accounting treatment, share of profit. Ratios copied as disclosed, never divided. No earnings-quality verdicts, no ratings. Triggers: government grants / grant income / deferred income / profit reliance"
-version: "0.2.0"
+version: 0.2.1
 license: MIT
 metadata:
   openclaw:
