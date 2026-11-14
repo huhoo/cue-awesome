@@ -1,5 +1,16 @@
 # 更新日志
 
+### 0.1.36 — 2026-11-13（补出门闸缺件：`consumes` 显式空声明；能力与判据零改动，runner 与夹具一字未动）
+- 触发：`new_skill_probe.py` 对本件报 1 格不合——`consumes 缺位＝纯孤点入口`。runner 那一格本来就绿（`scripts/fixtures/run_fixtures.sh` 在场、`controls: 37 ok / 0 fail / 37 total`），本版不碰它，也不碰任何夹具与 `check_dd.py`。
+- `consumes: []`（显式空，附行内注释）。**这一枚的判法与 `cn-earnings-note` 0.3.47 不同，别把结论当通例**：那一枚是面文第 33 行自写「本 skill 自足运行，不依赖仓内其他 skill 在场」；**本件面文里没有这句话**（全文搜「自足／不依赖／独立运行」零命中）。所以本件的空不是靠自述撑的，是靠下面三条读面查出来的：
+  - **其一，`--sources`／`--evidence` 是本件自己这一趟的产物，不是别件的交付物。** 第 64–65 行的六参数里这两项写「必传」，「必传」指的是**运行前必须给定路径**，不等于「由别的 skill 交付」。证据在第 117–123 行的交付目录树：`sources.jsonl` 与 `evidence/` 就在 `dd-<主体代码>-<asof>/` 里，与第 96 行「每次域直查的原始回包落 `evidence/<域>-<slug>.json` 并记 sha256」、第 100 行 `+build` 组装 `report.md` 是同一条管线的前后段。`check_dd.py` 的 `check_sources`（第 636 行）与 `check_evidence_dir`（第 731 行）也是**读本趟产物做校验**，不是读外部件。⇒ 写成上游边等于把本件自己的中间产物当成别人的输入，是假边。
+  - **其二，面文提到 `cn-earnings-note` 的两处都是「文档路径引用」，不是「工件消费」。** 第 34 行「铁律语法继承姊妹件 `cn-earnings-note`」是**设计继承**；`references/channel-map.md` 第 4、14 行引的是 `cn-earnings-note/references/data-channels.md` 与 `evidence-format.md` 两个**仓内文档路径**，且第 4 行自己就写明「本件逐条照守，不复制第二份」「那是仓内路径，不随本包发布物交付，单包装的用户拿不到它」——这是设计时的规范来源，运行时不读那件的任何产出。
+  - **其三，`coverage-ledger` 在本仓有两个生产方（本件与 `cn-earnings-note`）、消费方为零。** 它在第 15 行的 `produces` 里，**不该**出现在 `consumes` 里：写进去场景图会算出 `cn-earnings-note → dd-checklist` 这条跨件入边，而本件根本不读那件的 ledger。同理不写 `risk-fact-table`（第 16 行，本件自己的产物，且仓内只有 `ic-memo-cn` 消费它）、不写 `parsed-doc`（本件不自起解析腿：第 28 行的 `optionalSkills` 把 `cue-omni-reader` 列为可选，第 215 行写明「不配它本件照样出清单」，写必需上游会把这句变成假话）。
+  - 本件三个 `inputs`（`company-identity`／`evidence-snapshot`／`source-file`，第 11–13 行）经查 `cue-awesome/scripts/artifact-types.yaml` 全属 `inputs` 家族，该族注释原文「这一族写进包面的 inputs: 键，**不参与算边**」——用户直供的原料，不构成入边。
+  - 结论：真没有跨件上游 ⇒ 显式空。这是词表认的两种合法形态之一（另一是显式清单），缺键才是红。
+- 复验：`TMPDIR=/tmp python3 -B scripts/new_skill_probe.py dd-checklist` ⇒ **合闸=16 不合=0**；`bash scripts/fixtures/run_fixtures.sh` ⇒ **rc=0**，末行 `controls: 37 ok / 0 fail / 37 total`（既有 runner 的收尾行，非本版所写）。
+- 本版不改任何能力：七列表形制、八道机检、`+scope`→`+build` 五段管线、红线与边界全部照 0.1.35。
+
 ### 0.1.35 — 2026-11-03（本格仅刷新在架新鲜度、无能力变更、无接口变更）
 
 ### 0.1.34 — 2026-10-29（指路补齐两页：开通三层与降级都在，缺的是「去哪连」的官方页；数据腿为主、解析腿按需，非能力面变更）
