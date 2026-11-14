@@ -4,8 +4,9 @@ slug: cue-bond-terms-cn
 displayName: "Bond Terms Card (China)"
 summary: "Eight-item verbatim card of one Chinese bond; valuation stays [待人工]."
 description: "Mainland bond card: one prospectus or issue plan into eight verbatim items, each with a quote and an anchor; missing items read 未检索到; scale and coupon stay verbatim; rating symbols need an anchor on the same line; valuation and ratings stay [待人工]. Not for advice or valuation. Triggers: bond terms"
-version: "0.1.1"
+version: "0.1.2"
 license: MIT
+consumes: []                     # Explicitly empty: this package reads the user-supplied bond prospectus / issue plan directly and consumes no upstream artifact (a declaration, not an omission)
 inputs:
   - bond-document
 produces:
