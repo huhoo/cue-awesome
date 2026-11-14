@@ -4,8 +4,9 @@ slug: cue-bid-panorama-cn
 displayName: "Tender Disclosure Card"
 summary: "Eight verbatim cards from one Chinese tender notice; win odds stay [待人工]."
 description: "China tender card: one bid or award notice into eight verbatim items, each with a quote and anchor; missing items read 未检索到; the winning amount must carry a number, vague wording fires. Win odds and revenue judgements stay [待人工]. Not for bidding advice or filing for you. Triggers: award result"
-version: "0.1.2"
+version: "0.1.3"
 license: MIT
+consumes: []                     # Explicitly empty: this package reads the user-supplied tender notice / award notice directly and consumes no upstream artifact (a declaration, not an omission)
 inputs:
   - tender-notice
 produces:
