@@ -1,5 +1,16 @@
 # 更新日志
 
+### 0.3.47 — 2026-11-13（补出门闸缺件：`consumes` 显式空声明；能力与判据零改动，runner 本来就在场、未动一字）
+- 触发：`new_skill_probe.py` 对本件报 1 格不合——`consumes 缺位＝纯孤点入口`。runner 那一格本来就绿（`scripts/fixtures/run_fixtures.sh` 在场、rc=0），本版不碰它。
+- `consumes: []`（显式空，附行内注释）。**为什么不写一条真边，三条都核过**：
+  - 面文自己写死了自足：第 33 行「本 skill 自足运行，不依赖仓内其他 skill 在场」。写任何一条跨件入边都与这句直接矛盾。
+  - 唯一真读入的往期文件是 `ledger-<period>.json`（§3.0 `+recall`），那是**本件上一期自己产出的**（本件 `produces: coverage-ledger`），属自产自消的自环。`scenario_graph.py` 第 14 行明写「同一枚包自产自消的自环也不算接进链条（自环另在附注里点名，不藏）」——写进来不构成跨件入边，只会让附注多一行自环。
+  - **最要命的一条**：`coverage-ledger` 在本仓有两个生产方（本件与 `dd-checklist`），消费方为零。若把它写进本件 `consumes`，场景图会算出 `dd-checklist → cn-earnings-note` 这条跨件入边——本件根本不读 `dd-checklist` 的任何产出，那是凭空捏出来的假边，正是本单禁止的那件事。`parsed-doc` 同理不写：本件的 `+parse`（§3.3）是**自起的解析腿**，调 `cue-omni-reader` 现解析定期报告 PDF，取的是原文而不是某件产出的 `parsed-doc` 工件；写成必需上游会把面文「素材可选、没有不阻塞」变成假话。
+  - 结论：真没有上游 ⇒ 显式空。这是词表认的两种合法形态之一（另一是显式清单），缺键才是红。
+- 同一批里确有真上游的件（如 `cn-customer-concentration` 读 `structured-note`、`cn-segment-report-cn` 读 `parsed-doc`）照写那条真边，本条不适用于它们；本枚是真没有，才写空。
+- 复验：`TMPDIR=/tmp python3 -B scripts/new_skill_probe.py cn-earnings-note` ⇒ **合闸=16 不合=0**；`bash cue-awesome/cn-earnings-note/scripts/fixtures/run_fixtures.sh` ⇒ **rc=0**（末行 `ok   audit bad  (藏词被报告点名+exit 1)`，为既有多档 runner 的收尾行）。
+- 本版不改任何能力：八节骨架、四条机检、两条取证腿、红线与边界全部照 0.3.46；runner 与全部夹具一字未动。
+
 ### 0.3.46 — 2026-11-03（本格仅刷新在架新鲜度、无能力变更、无接口变更）
 
 ### 0.3.45 — 2026-11-02（可搜词前置：把「财报」放到卡面名的词首，非能力面变更——能力句、契约、机检、slug 与安装式一字未动）
