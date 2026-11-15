@@ -19,6 +19,8 @@
 道二 LK-QUOTE 原句与锚
   事实行不得空锚：每一行要么挂 [S#]，要么挂 [待人工]；
   七节来源每行 `- [S#] 标题 URL 检索日 YYYY-MM-DD`，锚、URL、检索日缺一不可；
+  正文引用的每一个 [S#] 都必须在来源节有对应登记行（该行须带可点 http(s) URL 与检索日）——
+  引用了根本不存在的 S 号即发：那等于凭空造出处，比挂错来源更重；
   四节每行至少两枚**不同号**锚——分子（解禁股数）与分母（总股本）各来自一处；
   二节总股本行必须自己挂锚——分母单独挂源，不许从分子那枚锚借光。
 
@@ -68,6 +70,7 @@ TYPES = ("控股股东", "实际控制人", "董监高", "定增对象", "股权
          "首发原股东", "战略投资者", "其他")
 
 ANCHOR = re.compile(r"\[(S\d+)\]")
+SOURCE_ID = re.compile(r"^-\s*\[(S\d+)\]")
 BASE = re.compile(r"^基准日：\s*(\d{4}-\d{2}-\d{2})\s*$")
 BASE_LOOSE = re.compile(r"^基准日：")
 TRACK = re.compile(r"^跟踪口径：\s*(.*)$")
@@ -304,16 +307,46 @@ def check_text(text):
     if total_line is not None and not ANCHOR.search(total_line[1]):
         add("LK-QUOTE", total_line[0], "总股本行没挂锚——分母必须单独挂源")
 
+    registered = set()
     for lineno, ln in body.get("来源", []):
         s = ln.strip()
         if not s.startswith("-"):
             continue
+        m = SOURCE_ID.match(s)
         if not ANCHOR.search(s):
             add("LK-QUOTE", lineno, "来源行缺 [S#] 编号")
-        if not URL.search(s):
-            add("LK-QUOTE", lineno, "来源行缺公告 URL")
-        if not RETRIEVED.search(s):
-            add("LK-QUOTE", lineno, "来源行缺「检索日 YYYY-MM-DD」")
+        else:
+            has_url = bool(URL.search(s))
+            has_day = bool(RETRIEVED.search(s))
+            if not has_url:
+                add("LK-QUOTE", lineno, "来源行缺公告 URL")
+            if not has_day:
+                add("LK-QUOTE", lineno, "来源行缺「检索日 YYYY-MM-DD」")
+            # 只有「编号 + 可点 URL + 检索日」三件齐的行才算登记；缺任何一件，
+            # 这枚 S 号就不存在可用出处，正文引用它的地方由下面那道判。
+            if m and has_url and has_day:
+                registered.add(m.group(1))
+
+    # 正文引用的每一个 [S#] 都必须在来源节有对应登记行；引用了根本不存在的号
+    # 等于凭空造出处——比挂错来源更重（挂错至少还挂在真来源上）。
+    # 来源节一条合规行都没有时不逐行铺开：根因是来源节整节不合规（上面已逐行报），
+    # 这里再按引用铺一遍只会把「哪一行真有问题」淹掉。
+    if registered:
+        reported_missing = set()
+        for name, _pat in SECTIONS:
+            if name == "来源":
+                continue
+            for lineno, ln in body.get(name, []):
+                s = ln.strip()
+                if not s.startswith("-"):
+                    continue
+                for ref in sorted(set(ANCHOR.findall(s))):
+                    if ref in registered or ref in reported_missing:
+                        continue
+                    reported_missing.add(ref)
+                    add("LK-QUOTE", lineno,
+                        "引用了未登记的 [%s]：来源节没有该 S 号的合规来源行"
+                        "（须带可点 http(s) URL 与检索日）" % ref)
 
     # ---------------- 道三 红线 ----------------
     for i, ln in enumerate(text.splitlines()):
@@ -512,6 +545,35 @@ BAD_HEDGE_HALF = GOOD.replace(
     "- 第 2 轮解锁条件是否全部达成 [待人工]，建议减持")
 
 
+def _must_replace(text, old, new):
+    """注入坏样前先断言落点唯一：替换目标对不上就 raise，不许静默产出没被注入的样本。"""
+    n = text.count(old)
+    if n != 1:
+        raise AssertionError("夹具注入点出现 %d 次（应唯一）：%r" % (n, old))
+    return text.replace(old, new)
+
+
+# 坏样：引用一枚来源节根本不存在的锚号（S999）。压力行仍有两枚不同号锚，
+# 所以「不同号」那条不响；响的只有「引用了未登记的 [S#]」。
+BAD_UNKNOWN_ANCHOR = _must_replace(
+    GOOD,
+    "｜占比出处：公告原文 [S1][S3]",
+    "｜占比出处：公告原文 [S1][S999]")
+
+# 反证：来源行在册但缺 URL ⇒ 该号不算登记，正文引用它照样发（同一根因不重复铺开）。
+BAD_UNREG_SOURCE = _must_replace(
+    GOOD,
+    "https://example.com/ann/S2 检索日",
+    "关联网页 检索日")
+
+# 反证：[S1][S2] 两枚都在册，只是分母挂在 S3 而非 S2 —— 现状**不发**，
+# 因为本件只判「锚号存在且合规」；「分母必须单独挂源」由总股本行那道管。
+OK_ANCHOR_EXISTS_DENOM_ELSEWHERE = _must_replace(
+    GOOD,
+    "｜占比出处：公告原文 [S1][S3]",
+    "｜占比出处：公告原文 [S1][S2]")
+
+
 def _codes(text):
     findings, _stats = check_text(text)
     return findings, set(c for c, _l, _m in findings)
@@ -532,6 +594,10 @@ def selftest():
         ("反证：待人工行独立成立 → 不发", OK_HEDGE_EXEMPT, set()),
         ("分母：压力行分母与总股本行不同数", BAD_DENOM, {"LK-GAP"}),
         ("锚：压力行两枚同号锚", BAD_ONEANCHOR, {"LK-QUOTE"}),
+        ("锚：引用来源节不存在的 [S999]", BAD_UNKNOWN_ANCHOR, {"LK-QUOTE"}),
+        ("锚：来源行缺 URL ⇒ 该号未登记，引用即发", BAD_UNREG_SOURCE, {"LK-QUOTE"}),
+        ("反证：[S1][S2] 均在册、分母挂在别处 → 只验存在性，不发",
+         OK_ANCHOR_EXISTS_DENOM_ELSEWHERE, set()),
     )
     bad = 0
     for label, text, want in cases:

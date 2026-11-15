@@ -43,6 +43,34 @@ HEAD_CALIBER = re.compile(r'^[-*]?\s*减值口径[：:]')
 AMOUNT = re.compile(r'\d[\d,]*(?:\.\d+)?\s*(?:万元|亿元|元)')
 PCT = re.compile(r'\d[\d,]*(?:\.\d+)?\s*%')
 
+
+def tok_in_quote(tok, quote_txt):
+    """金额／百分比是否以**完整词元**出现在原句里（不是裸子串命中）。
+
+    裸 `tok in quote_txt` 会把 `200.00 万元` 认成在场——它只是 `1,200.00 万元` 的后缀。
+    边界规则：命中处前一位不得是数字或小数点；前一位是半角逗号且再往前还是数字／逗号时，
+    那是千分位，同样不算边界（`200.00 万元` 对 `1,200.00 万元` ⇒ 不在场）。
+    后一位不得是数字或小数点，否则本次命中只是更长数字的前缀。
+    """
+    for m in re.finditer(re.escape(tok), quote_txt):
+        start, end = m.start(), m.end()
+        if start > 0:
+            prev = quote_txt[start - 1]
+            if prev.isdigit() or prev == '.':
+                continue
+            if prev == ',':
+                back = start - 2
+                if back >= 0 and (quote_txt[back].isdigit()
+                                  or quote_txt[back] == ','):
+                    continue              # 千分位逗号：本次命中从数字中间开始
+        if end < len(quote_txt):
+            nxt = quote_txt[end]
+            if nxt.isdigit() or nxt == '.':
+                continue
+        return True
+    return False
+
+
 # 红线（GW-LINE）：一律零命中。分组是为了报错时说清犯了哪条。
 REDLINE = [
     ('会不会减值', re.compile(r'(会|可能|将要?|必然|大概率)\s*减值|减值压力(大|较大)|存在减值风险|商誉高估|有减值风险')),
@@ -242,7 +270,7 @@ def check(text):
         quote_txt = q.group(1)
         for m in list(AMOUNT.finditer(body)) + list(PCT.finditer(body)):
             tok = m.group(0)
-            if tok in quote_txt:
+            if tok_in_quote(tok, quote_txt):
                 continue
             # 允许原句里同一数的另一种写法？不允许：本件判逐字在场。
             f.append(('GW-GAP', i, '%s行 `%s` 不在本行原句里（卡面自算或换算）' % (kind, tok)))
@@ -297,6 +325,36 @@ def selftest(root):
     if not ok:
         report(f, rows, dr, mr, src)
         rc_all = 1
+    # 注入档（金额词元边界）：把好样的「本次计提金额」改成 200.00 万元，原句一字不动。
+    # 裸子串会把「200.00 万元」认成在「1,200.00 万元」里在场——字符在场 ≠ 金额词元在场。
+    needle = '本次计提金额：1,200.00 万元｜'
+    if needle not in t:
+        raise RuntimeError('夹具注入点对不上：%r' % needle)
+    f_sub = check(t.replace(needle, '本次计提金额：200.00 万元｜', 1))[0]
+    codes_sub = set(c for c, _, _ in f_sub)
+    if codes_sub == {'GW-GAP'} and len(f_sub) == 1:
+        print('ok   注入档 金额后缀子串（200.00 万元 / 原句 1,200.00 万元）只发 GW-GAP（共 %d 条）'
+              % len(f_sub))
+    else:
+        print('FAIL 注入档 金额后缀子串：期望只发 {GW-GAP}，实发 %s' % (sorted(codes_sub) or '无'))
+        rc_all = 1
+    # 词元边界单测：后缀与千分位前缀都不得算在场，整词必须算在场。
+    boundary = [
+        ('200.00 万元', '1,200.00 万元', False),
+        ('1,200.00 万元', '11,300.00 万元', False),
+        ('1,200.00 万元', '11,300.00 万元、1,200.00 万元', True),
+        ('1,200.00 万元', '1,200.00 万元', True),
+    ]
+    boundary_bad = 0
+    for tok, quote, want in boundary:
+        got = tok_in_quote(tok, quote)
+        if got != want:
+            print('FAIL 词元边界：`%s` 对 `%s` 期望 %s 实得 %s' % (tok, quote, want, got))
+            boundary_bad += 1
+    if boundary_bad:
+        rc_all = 1
+    print('词元边界单测 %d 条：%s'
+          % (len(boundary), '全过' if not boundary_bad else '不合 %d 条' % boundary_bad))
     # 坏样各发其码
     expect = {
         'bad-1-struct.md': 'GW-STRUCT',
