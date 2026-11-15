@@ -4,7 +4,7 @@ slug: cue-cn-goodwill-impairment-risk
 displayName: "Goodwill Impairment Risk Ledger"
 summary: "Extract goodwill items into an eight-section ledger, each traced to its source."
 description: "An A-share goodwill ledger: balance, target, earn-out completion, impairment-test assumptions, provision. Each row anchored to a verbatim quote; figures taken only as disclosed, never derived. Five offline checks. Not for impairment calls or ratings."
-version: 0.1.1
+version: 0.1.2
 license: MIT
 consumes: []
 inputs:
