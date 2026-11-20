@@ -44,8 +44,9 @@ CONTENT_SECTIONS = SECTIONS[:4]
 GAP_SECTION = "口径与未取到"
 SOURCE_SECTION = "来源"
 
-# 本拍已落 EB-STRUCT／EB-QUOTE／EB-ROLL；其余两道登记在此，调用即抛未落字。
-UNIMPLEMENTED = ("EB-PLAN", "EB-LINE")
+# 五道全部落字，清单为空。某道若回退成空壳就登记回这里：它会调用即抛、
+# 被 check_text 收进「不可判」、单稿退 3——既不判也不放行，rc=0 只留给「五道全过」。
+UNIMPLEMENTED = ()
 
 HEADING = re.compile(r"^##(?!#)\s*(.+?)\s*$")
 NUMBERING = re.compile(r"^(?:[0-9]+[.、)]|[一二三四五六七八九十]+[、.])\s*")
@@ -59,6 +60,16 @@ CITE = re.compile(r"\[(S\d+)\]")
 AMOUNT_WAN = re.compile(r"([0-9][0-9,]*(?:\.[0-9]+)?)\s*万元")
 AMOUNT = AMOUNT_WAN
 NON_QUOTE = re.compile(r"[^\d\s,，.。、；;：:()（）\[\]〔〕「」%％\-—–/]")
+
+# EB-LINE 四组越界词（薪酬题面专用；不是股份支付那套投资建议语境的词表）
+REDLINES = (
+    ("投资建议", ("买入", "卖出", "增持", "减持", "目标价", "推荐", "建议持有")),
+    ("前瞻预测", ("预计", "预测", "有望", "将会", "看好", "预期增长", "预判")),
+    ("主观评价", ("合理", "不合理", "偏高", "偏低", "高估", "低估",
+                  "显著偏低", "显著偏高")),
+    ("越界口径", ("人工成本率", "人均创收", "薪酬竞争力", "裁员", "降薪", "优化人员",
+                  "对标薪酬", "行业均值", "效率提升空间")),
+)
 
 
 def _not_judged(code, why):
@@ -189,13 +200,72 @@ def check_roll(head, sections, stray):
 
 
 def check_plan(head, sections, stray):
-    """道四 EB-PLAN：设定提存／设定受益两计划分列，受益计划须有折现率与精算利得。"""
-    return _not_judged("EB-PLAN", "两类计划分列与受益计划要件")
+    """道四 EB-PLAN：只扫「离职后福利」节——两计划分列、受益计划的两项要件。
+
+    该节没有 `- ` 行时返回空表不报：缺节归 EB-STRUCT。「折现率」「精算利得／损失」
+    只在有设定受益计划时才要求，行号用设定受益那一行。
+    """
+    out = []
+    body = first_lineno = None
+    for name, hline, b in sections:
+        if name == "离职后福利":
+            body, first_lineno = b, hline
+            break
+    if body is None:
+        return out
+
+    rows = [(ln, raw.strip()) for ln, raw in body if _is_finding_line(raw.strip())]
+    if not rows:
+        return out                          # 空节不报，形制那道管缺节
+    heading_lineno = first_lineno
+
+    have_ti, have_bi = None, None
+    for ln, s in rows:
+        label = _BRACKET.sub("", _own_part(s))
+        if "设定提存" in s and "设定受益" in s:
+            out.append(("EB-PLAN", ln, "设定提存与设定受益被合成一行，必须分列"))
+        if "设定提存" in label and have_ti is None:
+            have_ti = (ln, s)
+        if "设定受益" in label and have_bi is None:
+            have_bi = (ln, s)
+
+    if have_ti is None:
+        out.append(("EB-PLAN", heading_lineno, "离职后福利节缺「设定提存计划」一行"))
+    if have_bi is None:
+        out.append(("EB-PLAN", heading_lineno, "离职后福利节缺「设定受益计划」一行"))
+        return out
+
+    bi_lineno = have_bi[0]
+    has_rate = any("折现率" in _BRACKET.sub("", _own_part(s)) for _ln, s in rows)
+    has_act = any(("精算利得" in _BRACKET.sub("", _own_part(s))
+                   or "精算损失" in _BRACKET.sub("", _own_part(s)))
+                  for _ln, s in rows)
+    if not has_rate:
+        out.append(("EB-PLAN", bi_lineno, "设定受益计划缺折现率一行"))
+    if not has_act:
+        out.append(("EB-PLAN", bi_lineno, "设定受益计划缺精算利得／损失一行"))
+    return out
 
 
 def check_line(head, sections, stray):
-    """道五 EB-LINE：四组红线词只在四个内容节扫，口径节与来源节整节豁免。"""
-    return _not_judged("EB-LINE", "四组红线词与节缺")
+    """道五 EB-LINE：四组越界词只扫四个内容节，口径节与来源节整节豁免。
+
+    同一行同一组命中多个词时，只留不被别的命中词包含的那些（「不合理」含「合理」、
+    「显著偏低」含「偏低」）；互不包含的照样各报一条。
+    """
+    out = []
+    for _name, _lineno, body in _section_lines(sections, CONTENT_SECTIONS):
+        for lineno, raw in body:
+            s = raw.strip()
+            if not _is_finding_line(s) or _is_exempt_line(s):
+                continue
+            for group, words in REDLINES:
+                hit = [w for w in words if w in s]
+                keep = [w for w in hit
+                        if not any(w != o and w in o for o in hit)]
+                for w in keep:
+                    out.append(("EB-LINE", lineno, "红线词：%s（%s）" % (w, group)))
+    return out
 
 
 CHECKS = (
@@ -408,9 +478,10 @@ def selftest():
          _swap(DEMO, "## 短期薪酬\n", "## 短期薪酬明细\n", "节标题"),
          frozenset({"EB-STRUCT"})),
         ("形制：整节删掉「短期薪酬」", bad_section, frozenset({"EB-STRUCT"})),
-        ("形制：节序颠倒（把「离职后福利」挪到「短期薪酬」之前）",
+        ("形制：节序颠倒（把「离职后福利」挪到「短期薪酬」之前；红两道："
+         "节序错＋两计划都不在该节里）",
          _swap(DEMO, "## 短期薪酬\n", "## 离职后福利\n", "节序"),
-         frozenset({"EB-STRUCT"})),
+         frozenset({"EB-STRUCT", "EB-PLAN"})),
         ("形制：末尾多出一个同名节「来源」",
          _swap(DEMO, "## 来源\n\n",
                "## 来源\n\n- [S1] 重复登记 | https://example.invalid/x.pdf | 检索日 2026-03-20\n\n## 来源\n\n",
@@ -440,7 +511,47 @@ def selftest():
          _swap(_swap(DEMO, "- 本期减少〔口径：本期发生额〕7,200.00 万元「本集团本期应付职工薪酬减少额为人民币 7,200.00 万元」〔锚：2025 年年报·第 258 页·应付职工薪酬〕[S1]\n", "", "删本期减少"),
                "- 未取到：无", "- 未取到：本期减少额", "声明缺数"),
          frozenset()),
+        ("计划：删掉「设定提存计划」一行",
+         _swap(DEMO, "- 设定提存计划〔口径：本期发生额〕960.00 万元「本集团按既定比例向基本养老保险及企业年金缴存，设定提存计划本期缴费金额为人民币 960.00 万元」〔锚：2025 年年报·第 259 页·离职后福利〕[S1]\n", "", "删设定提存"),
+         frozenset({"EB-PLAN"})),
+        ("计划：删掉「设定受益计划」一行",
+         _swap(DEMO, "- 设定受益计划〔口径：本期末〕320.00 万元「本集团设定受益计划净负债现值为人民币 320.00 万元」〔锚：2025 年年报·第 259 页·离职后福利〕[S1]\n", "", "删设定受益"),
+         frozenset({"EB-PLAN"})),
+        ("计划：两计划合成一行",
+         _swap(DEMO, "- 设定提存计划〔口径：本期发生额〕960.00 万元",
+               "- 设定提存计划与设定受益计划〔口径：本期发生额〕960.00 万元", "合行"),
+         frozenset({"EB-PLAN"})),
+        ("计划：删掉「折现率」一行",
+         _swap(DEMO, "- 折现率〔口径：本期末〕3.25%「设定受益计划义务现值按 3.25% 的折现率计算」〔锚：2025 年年报·第 259 页·离职后福利〕[S1]\n", "", "删折现率"),
+         frozenset({"EB-PLAN"})),
+        ("计划：删掉「精算损失」一行",
+         _swap(DEMO, "- 精算损失〔口径：本期发生额〕18.00 万元「设定受益计划本期确认精算损失人民币 18.00 万元」〔锚：2025 年年报·第 259 页·离职后福利〕[S1]\n", "", "删精算损失"),
+         frozenset({"EB-PLAN"})),
+        ("红线：内容节插一行含「预计」（三元组挂齐，不惊动 EB-QUOTE）",
+         _swap(DEMO, "## 短期薪酬\n\n",
+               "## 短期薪酬\n\n"
+               "- 薪酬展望〔口径：本期末〕「预计明年人工成本将保持稳定」"
+               "〔锚：2025 年年报·第 258 页·应付职工薪酬〕[S1]\n", "前瞻预测"),
+         frozenset({"EB-LINE"})),
+        ("红线：内容节插一行含「降薪」（三元组挂齐）",
+         _swap(DEMO, "## 短期薪酬\n\n",
+               "## 短期薪酬\n\n"
+               "- 人员政策〔口径：本期末〕「本集团本年度未实施降薪」"
+               "〔锚：2025 年年报·第 258 页·应付职工薪酬〕[S1]\n", "越界口径"),
+         frozenset({"EB-LINE"})),
+        ("红线：往口径节再写一句含「预计」⇒ 零发条（整节豁免）",
+         _swap(DEMO, "也不把应付职工薪酬当作可支配资金。",
+               "也不把应付职工薪酬当作可支配资金，本件不预计以后期间的薪酬水平。",
+               "口径豁免"),
+         frozenset()),
     )
+    # 「恰好 2 条」这一档必须数条数，不是数码集合：不能并入上面的 want 比较。
+    _dedup_text = _swap(DEMO, "## 短期薪酬\n\n",
+                        "## 短期薪酬\n\n"
+                        "- 水平评价〔口径：本期末〕「管理层认为该水平不合理且显著偏低」"
+                        "〔锚：2025 年年报·第 258 页·应付职工薪酬〕[S1]\n", "去重")
+    # 单列档（只数条数、不比较码集合）的枚数：自己数，别手写进档数表达式。
+    extra_cases = 1
     bad = 0
     last_unjudged = ()
     for label, text, want in cases:
@@ -454,6 +565,19 @@ def selftest():
             bad += 1
             print("不合 %s：期望 %s 实得 %s"
                   % (label, sorted(want) or "无", sorted(got) or "无"))
+
+    # 单列一档：这一档判的是**条数**而不是码集合（去重后应恰好 2 条，合并成 1 条即错）。
+    # 它同样进档数，所以 cases 的长度要把它算上——见下方档数表达式。
+    _df, _du = check_text(_dedup_text)
+    last_unjudged = _du
+    _dl = [m for c, _l, m in _df if c == "EB-LINE"]
+    if len(_dl) == 2:
+        print("过   红线去重：一行含「不合理」与「显著偏低」⇒ 恰好 2 条（%s）"
+              % "；".join(_dl))
+    else:
+        bad += 1
+        print("不合 红线去重：期望恰好 2 条，实得 %d 条（%s）"
+              % (len(_dl), "；".join(_dl) or "无"))
 
     implemented = [c for c in CODES if c not in UNIMPLEMENTED]
     covered = set()
@@ -542,7 +666,8 @@ def selftest():
 
     unk = len({c for c, _w in last_unjudged})
     print("——")
-    print("自测档数=%d｜不合=%d｜不可判=%d" % (len(cases) + len(UNIMPLEMENTED), bad, unk))
+    print("自测档数=%d｜不合=%d｜不可判=%d"
+          % (len(cases) + extra_cases + len(UNIMPLEMENTED), bad, unk))
     if bad:
         return 1
     return 3 if unk else 0
