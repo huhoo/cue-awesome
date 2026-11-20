@@ -38,7 +38,8 @@ CONTENT_SECTIONS = SECTIONS[:5]
 GAP_SECTION = "口径与未取到"
 SOURCE_SECTION = "来源"
 
-# 本拍只落 SP-STRUCT；其余四道登记在此，调用即抛未落字。
+# 五道全部落字，清单为空。某道若回退成空壳，就登记回这里：它会调用即抛、
+# 被 check_text 收进「不可判」，单稿退 3——既不判也不放行，rc=0 只留给「五道全过」。
 UNIMPLEMENTED = ()
 
 HEADING = re.compile(r"^##(?!#)\s*(.+?)\s*$")
