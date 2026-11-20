@@ -12,6 +12,11 @@
       "description": "把一家公司或自选清单当天/当周的A股公告变成逐条要点清单：每条挂公告标题与披露日期，评级与目标价一律 [待人工]。"
     },
     {
+      "name": "bid-panorama-cn",
+      "source": "./bid-panorama-cn",
+      "description": "把一单招投标披露拆成八项逐字卡：项目、招标人、开标、评标、中标候选人金额、公示、履约、异议各挂原句与锚。"
+    },
+    {
       "name": "bond-terms-cn",
       "source": "./bond-terms-cn",
       "description": "把一份境内债券发行文件拆成八项逐字卡：规模、利率、增信、赎回回售、违约各挂原句和锚，估值与评级一律待人工。"
@@ -27,9 +32,74 @@
       "description": "一审败诉后建二审作战体系：判决逆向、证据逐字比对、请求权阶梯、台账与文书包。不是法律意见，条号递交前核对。"
     },
     {
+      "name": "cn-accounting-error-correction-cn",
+      "source": "./cn-accounting-error-correction-cn",
+      "description": "前期会计差错更正逐条挂源：性质与发现时点、更正方法与判据、各期重述金额、期初未分配利润与比较报表、三类变更界线，判据只认原句。"
+    },
+    {
+      "name": "cn-accounting-policy-change-cn",
+      "source": "./cn-accounting-policy-change-cn",
+      "description": "会计政策变更逐条挂源：变更性质与依据、前后处理、追溯调整与累积影响、不切实可行。"
+    },
+    {
+      "name": "cn-audit-opinion-cn",
+      "source": "./cn-audit-opinion-cn",
+      "description": "把一份审计报告逐项挂源：意见类型、形成意见的基础、关键审计事项、持续经营段落，类型只认在册写法。"
+    },
+    {
+      "name": "cn-cash-flow-quality",
+      "source": "./cn-cash-flow-quality",
+      "description": "财报三张现金流逐条挂源：经营/投资/筹资、净现比、收现比、自由现金流，比率原句没写就标〔自算〕。"
+    },
+    {
+      "name": "cn-changes-in-equity-cn",
+      "source": "./cn-changes-in-equity-cn",
+      "description": "所有者权益变动表逐条挂源：期初增减期末、行列轧平、勾稽与归属，逐条挂原句。"
+    },
+    {
+      "name": "cn-consolidation-scope-cn",
+      "source": "./cn-consolidation-scope-cn",
+      "description": "把一份财报的合并范围读成逐条挂源表：纳入与退出、持股与表决权、未合并理由。"
+    },
+    {
+      "name": "cn-contingency-commitment-cn",
+      "source": "./cn-contingency-commitment-cn",
+      "description": "或有事项与承诺事项逐条挂源：或有六类、承诺四类、预计负债与或有负债的区分、与日后事项和关联方担保的界线，判据只认原句。"
+    },
+    {
       "name": "cn-contract-clauses",
       "source": "./cn-contract-clauses",
       "description": "一份合同拆成逐条要点与需盯条款清单：每条挂 [S#] 与页码行号，七类逐类点名，不出法律意见、不判效力。"
+    },
+    {
+      "name": "cn-controlling-shareholder-change-cn",
+      "source": "./cn-controlling-shareholder-change-cn",
+      "description": "把实控人变更与要约收购的八项要素逐条挂公告原句与锚，比例与对价只认披露写的，不自己乘、不自己除。"
+    },
+    {
+      "name": "cn-customer-concentration",
+      "source": "./cn-customer-concentration",
+      "description": "给一家公司拉跨期客户集中度台账：分期合计、单客户占比、关联与依赖事实，每条带期间、带口径、挂 [S#]；匿名客户不替它点名，缺的逐条写未取到。"
+    },
+    {
+      "name": "cn-debt-restructuring-cn",
+      "source": "./cn-debt-restructuring-cn",
+      "description": "债务重组逐条挂源：重组方式、以资产清偿、债转股、修改条款、重组损益，缺的就点名。"
+    },
+    {
+      "name": "cn-deferred-tax-cn",
+      "source": "./cn-deferred-tax-cn",
+      "description": "递延所得税逐条挂源：资产与负债按项目列期初本期增减期末、未经抵销与互抵与抵销后净额四数分行、未确认亏损与到期年份、所得税费用调节表、税率口径，判据只认原句。"
+    },
+    {
+      "name": "cn-dividend-tax-timeline",
+      "source": "./cn-dividend-tax-timeline",
+      "description": "把一份权益分派公告排成三日期时间轴，并按五类股东分列税率、计税基数与扣税后实得，逐条挂原句与锚。"
+    },
+    {
+      "name": "cn-earnings-forecast-cn",
+      "source": "./cn-earnings-forecast-cn",
+      "description": "单份业绩预告或快报逐项登记：预告类型、区间上下限、同比幅度、变动原因、是否修正过，每项挂「」原句与检索日；没写的逐条点名。"
     },
     {
       "name": "cn-earnings-note",
@@ -37,9 +107,109 @@
       "description": "A股/港股财报深度点评初稿：四期差异、科目勾稽、预告对照；数字行按包内规则逐条要证据级标注，评级判断位 [待人工]。"
     },
     {
+      "name": "cn-eps-cn",
+      "source": "./cn-eps-cn",
+      "description": "每股收益逐条挂源：基本与稀释每股收益、加权平均股数、股数调整与追溯列报。"
+    },
+    {
+      "name": "cn-equity-research-note",
+      "source": "./cn-equity-research-note",
+      "description": "未出财报期的个股研究初稿：业务拆解、竞争位、驱动因子、风险清单、关键数字表五节齐，数字与判断逐条挂原句与锚。"
+    },
+    {
+      "name": "cn-expected-credit-loss-cn",
+      "source": "./cn-expected-credit-loss-cn",
+      "description": "年报附注预期信用损失那一段的逐行登记：三阶段划分、组合计提、单项计提、前瞻性信息，每个数挂原句与锚。"
+    },
+    {
+      "name": "cn-fair-value-hierarchy-cn",
+      "source": "./cn-fair-value-hierarchy-cn",
+      "description": "公允价值逐条挂源：三层次归属、估值技术与输入值、层次转换，逐条挂原句。"
+    },
+    {
+      "name": "cn-financial-instruments-risk-cn",
+      "source": "./cn-financial-instruments-risk-cn",
+      "description": "年报附注「金融工具及其风险」那一段的逐行登记：按剩余期限分档的未折现现金流、利率与汇率敏感性、信用风险集中度，每个数挂原句与锚。"
+    },
+    {
+      "name": "cn-foreign-currency-translation-cn",
+      "source": "./cn-foreign-currency-translation-cn",
+      "description": "外币折算逐条挂源：货币性项目、折算汇率与来源、三类汇兑损益去向、境外经营折算，缺项两向点名。"
+    },
+    {
+      "name": "cn-goodwill-impairment-risk",
+      "source": "./cn-goodwill-impairment-risk",
+      "description": "把一份年报或收购公告的商誉科目摘成台账：余额、业绩承诺完成度、减值关键假设、计提，每年数字只认原句。"
+    },
+    {
+      "name": "cn-gov-grant-quality",
+      "source": "./cn-gov-grant-quality",
+      "description": "把政府补助台账逐条挂源：项目、金额、确认依据、与利润的占比，占比只认披露写的、不自己除。"
+    },
+    {
+      "name": "cn-hedge-accounting-cn",
+      "source": "./cn-hedge-accounting-cn",
+      "description": "套期保值会计逐条挂源：套期类型、指定与关系、工具与项目、有效性与无效部分、储备。"
+    },
+    {
+      "name": "cn-inquiry-letter-reply",
+      "source": "./cn-inquiry-letter-reply",
+      "description": "把一份监管问询函拆成问题、要求材料、回复要点、回复文件四栏，每问逐条对上答复，没答的显式点名。"
+    },
+    {
+      "name": "cn-investment-property-cn",
+      "source": "./cn-investment-property-cn",
+      "description": "投资性房地产逐条挂源：计量模式、成本与公允价值明细、转换与处置、来源，缺的就点名。"
+    },
+    {
+      "name": "cn-key-financial-data-cn",
+      "source": "./cn-key-financial-data-cn",
+      "description": "年报第一节主要会计数据与财务指标表的逐行登记：数据、指标、非经常性损益明细、扣非勾稽、分季度，每个数挂原句。"
+    },
+    {
       "name": "cn-link-to-note",
       "source": "./cn-link-to-note",
       "description": "一条链接进来、一条带出处的笔记出去：要点逐条挂 [S#]，原话逐字比回那一页那一行，缺口点名，判断留人工。"
+    },
+    {
+      "name": "cn-lockup-expiry-pressure",
+      "source": "./cn-lockup-expiry-pressure",
+      "description": "同一只股票未来数轮限售解禁串成日历，逐轮登记解禁日、股数、占总股本比、解禁方与成本区间，缺的逐条点名。"
+    },
+    {
+      "name": "cn-long-term-equity-investment-cn",
+      "source": "./cn-long-term-equity-investment-cn",
+      "description": "长期股权投资逐条挂源：被投资单位明细、核算方法与分类、权益法确认损益、投资收益与分红、减值处置。"
+    },
+    {
+      "name": "cn-morning-brief",
+      "source": "./cn-morning-brief",
+      "description": "盘前晨会纪要：市场层五槽与标的层三槽逐槽挂源与检索日，覆盖率申报与槽表对账，缺槽逐槽点名。"
+    },
+    {
+      "name": "cn-notes-receivable-cn",
+      "source": "./cn-notes-receivable-cn",
+      "description": "应收应付票据逐条挂源：分类、余额与坏账准备、背书贴现、到期托收，缺的就点名。"
+    },
+    {
+      "name": "cn-other-comprehensive-income-cn",
+      "source": "./cn-other-comprehensive-income-cn",
+      "description": "其他综合收益逐条挂源：税后净额三数、重分类、归属与折算差额，逐条挂原句。"
+    },
+    {
+      "name": "cn-other-equity-instruments-cn",
+      "source": "./cn-other-equity-instruments-cn",
+      "description": "其他权益工具逐条挂源：永续债与优先股条款、利息股利处理、会计分类依据，逐条挂原句。"
+    },
+    {
+      "name": "cn-raised-funds-tracker",
+      "source": "./cn-raised-funds-tracker",
+      "description": "把募集资金存续期台账逐条挂源：专户余额、投入进度、变更与置换、结项节余，进度只认披露写的。"
+    },
+    {
+      "name": "cn-rd-capitalization-cn",
+      "source": "./cn-rd-capitalization-cn",
+      "description": "研发支出资本化逐条挂源：投入与资本化概况、开发支出明细、资本化与费用化划分、资本化条件、摊销与减值，判据只认原句。"
     },
     {
       "name": "cn-research-brief",
@@ -47,9 +217,49 @@
       "description": "把多份中文来源整理成一份逐条挂源的速览：每条发现带一条可回查来源与检索日，缺的点名，判断留人工。"
     },
     {
+      "name": "cn-restricted-assets-cn",
+      "source": "./cn-restricted-assets-cn",
+      "description": "年报附注「所有权或使用权受到限制的资产」那一段的逐行登记：货币资金与非货币资产受限、受限原因与期限、对应负债，每个数挂原句与锚。"
+    },
+    {
+      "name": "cn-restructuring-tracker",
+      "source": "./cn-restructuring-tracker",
+      "description": "同一笔A股并购重组的多份公告按时间轴串起来，标停牌到实施各节点与每步变化，每步逐条挂源，缺的逐条点名。"
+    },
+    {
       "name": "cn-resume-jd-fit",
       "source": "./cn-resume-jd-fit",
       "description": "一份简历对一枚 JD 的双向核对：要求逐条挂到简历原话，缺口分两栏点名，不排先后、不下录用结论。"
+    },
+    {
+      "name": "cn-revenue-recognition-cn",
+      "source": "./cn-revenue-recognition-cn",
+      "description": "收入确认五步法逐条挂源：合同、履约义务、交易价格、分摊、时点与时段，判据只认原句。"
+    },
+    {
+      "name": "cn-segment-report-cn",
+      "source": "./cn-segment-report-cn",
+      "description": "分部报告逐条挂源：报告分部识别、分部收入与利润、分部资产与负债、分部间交易与抵消、与合并报表勾稽，判据只认原句。"
+    },
+    {
+      "name": "cn-share-pledge-tracker",
+      "source": "./cn-share-pledge-tracker",
+      "description": "把同一股东的多次质押与解押按时间串成余额变化，每笔挂公告原句与锚，比例只认公告写的。"
+    },
+    {
+      "name": "cn-shareholder-return",
+      "source": "./cn-shareholder-return",
+      "description": "把一份A股股东回报公告拆成八项逐字卡：分红、回购、减持、质押各挂原句与锚。"
+    },
+    {
+      "name": "cn-subsequent-events-cn",
+      "source": "./cn-subsequent-events-cn",
+      "description": "资产负债表日后事项逐条挂源：事项概况、调整与非调整、报表影响、持续经营与审计意见。"
+    },
+    {
+      "name": "cn-supply-chain-map",
+      "source": "./cn-supply-chain-map",
+      "description": "给一个行业或一家公司，把上游中游下游三层列出来，每个环节点名代表公司与其在链条里的位置，每条挂源，没查到的逐条写「未取到」。"
     },
     {
       "name": "cn-table-to-chart",
@@ -57,9 +267,24 @@
       "description": "一张表变成能画的图规格＋读表要点：每个数配列头逐字回那一格，页码与行号各比各的，四类限度逐类点名，不据图给投资建议。"
     },
     {
+      "name": "cn-terminated-operations-cn",
+      "source": "./cn-terminated-operations-cn",
+      "description": "把附注「终止经营」那一段读成逐行登记表：损益分项、现金流量、持有待售资产负债、处置对价，每数挂原句与锚。"
+    },
+    {
+      "name": "cn-working-capital-quality",
+      "source": "./cn-working-capital-quality",
+      "description": "存货、应收、合同资产三块逐条挂原句与锚；周转、增速、占比原句没写就标〔自算〕并交代分子分母。"
+    },
+    {
       "name": "competitive-brief",
       "source": "./competitive-brief",
       "description": "竞对对比简报：先证据表后简报，每格带来源、日期与 fact/inference/opinion 级别；一页内结论先行给建议，缺口如实列明。"
+    },
+    {
+      "name": "convertible-bond-terms-cn",
+      "source": "./convertible-bond-terms-cn",
+      "description": "把一份A股可转债募集说明书拆成八项条款逐字卡：规模、利率、转股价、修正、赎回、回售各挂原句与锚，触发条件一律逐字。"
     },
     {
       "name": "cue-lead-pieces",
@@ -75,6 +300,11 @@
       "name": "dd-checklist",
       "source": "./dd-checklist",
       "description": "给一家 A 股公司拉一份公开信息风险清单：查得到的逐条带披露锚，查不到的逐类写明原因；不给投资结论，不出法律意见。"
+    },
+    {
+      "name": "employee-stock-ownership-cn",
+      "source": "./employee-stock-ownership-cn",
+      "description": "把一份A股员工持股计划草案拆成八项逐字卡：名称、对象、资金、股票、价格、期限、管理、处置各挂原句与锚。"
     },
     {
       "name": "equity-incentive-plan-cn",
@@ -107,6 +337,11 @@
       "description": "把一份境内保险条款拆成八项逐字卡：责任、免除、保额与免赔、等待期、期间、理赔时限各挂原句和锚，赔付测算一律待人工。"
     },
     {
+      "name": "ma-restructuring-terms-cn",
+      "source": "./ma-restructuring-terms-cn",
+      "description": "把一份A股重大资产重组文件拆成八项逐字卡：概况、对方、标的、定价、支付、承诺、锁定、审批各挂原句与锚，参照数不顶账。"
+    },
+    {
       "name": "meeting-minutes-cn",
       "source": "./meeting-minutes-cn",
       "description": "把会议录音变成带时间锚的分段纪要：逐字句挂 mm:ss，话题归段自标，决策与待办逐条回查原话；边界内工作，不承诺实时。"
@@ -137,6 +372,11 @@
       "description": "把一份招股书摘成八项逐字速览卡：每项挂原文页码锚，自称句标发行人自述，估值打新涨跌一律待人工。"
     },
     {
+      "name": "related-party-terms-cn",
+      "description": "把一份A股关联交易公告或协议拆成八项逐字卡：身份、标的、定价、金额、结算、回避、独董、披露各挂原句与锚。",
+      "source": "./related-party-terms-cn"
+    },
+    {
       "name": "roadshow-minutes-cn",
       "source": "./roadshow-minutes-cn",
       "description": "把一份路演或调研纪要拆成八项逐字速读卡：每项挂原句、锚与口头表述标注，评级目标价一律待人工。"
@@ -165,26 +405,6 @@
       "name": "watchlist-digest-cn",
       "source": "./watchlist-digest-cn",
       "description": "对你维护的自选清单跑每日增量：回购/股权激励/两融标的与折算率/公告/监管措施五腿，逐条带出处与 asof；无新增也明写，不评风险不预测。"
-    },
-    {
-      "name": "convertible-bond-terms-cn",
-      "source": "./convertible-bond-terms-cn",
-      "description": "把一份A股可转债募集说明书拆成八项条款逐字卡：规模、利率、转股价、修正、赎回、回售各挂原句与锚，触发条件一律逐字。"
-    },
-    {
-      "name": "bid-panorama-cn",
-      "source": "./bid-panorama-cn",
-      "description": "把一单招投标披露拆成八项逐字卡：项目、招标人、开标、评标、中标候选人金额、公示、履约、异议各挂原句与锚。"
-    },
-    {
-      "name": "ma-restructuring-terms-cn",
-      "source": "./ma-restructuring-terms-cn",
-      "description": "把一份A股重大资产重组文件拆成八项逐字卡：概况、对方、标的、定价、支付、承诺、锁定、审批各挂原句与锚，参照数不顶账。"
-    },
-    {
-      "name": "related-party-terms-cn",
-      "description": "把一份A股关联交易公告或协议拆成八项逐字卡：身份、标的、定价、金额、结算、回避、独董、披露各挂原句与锚。",
-      "source": "./related-party-terms-cn"
     }
   ]
 }
