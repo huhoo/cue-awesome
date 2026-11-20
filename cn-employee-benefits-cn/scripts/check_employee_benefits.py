@@ -44,8 +44,8 @@ CONTENT_SECTIONS = SECTIONS[:4]
 GAP_SECTION = "口径与未取到"
 SOURCE_SECTION = "来源"
 
-# 本拍只落 EB-STRUCT；其余四道登记在此，调用即抛未落字。
-UNIMPLEMENTED = ("EB-QUOTE", "EB-ROLL", "EB-PLAN", "EB-LINE")
+# 本拍已落 EB-STRUCT／EB-QUOTE／EB-ROLL；其余两道登记在此，调用即抛未落字。
+UNIMPLEMENTED = ("EB-PLAN", "EB-LINE")
 
 HEADING = re.compile(r"^##(?!#)\s*(.+?)\s*$")
 NUMBERING = re.compile(r"^(?:[0-9]+[.、)]|[一二三四五六七八九十]+[、.])\s*")
@@ -86,13 +86,106 @@ def check_struct(head, sections, stray):
 
 
 def check_quote(head, sections, stray):
-    """道二 EB-QUOTE：带数字的行须挂齐「」原句＋〔锚〕＋[S#]；来源与正文两向对上。"""
-    return _not_judged("EB-QUOTE", "原句与锚、来源两向对应")
+    """道二 EB-QUOTE：带数字的行须挂齐「」原句＋〔锚〕＋[S#]；来源与正文两向对上。
+
+    只认形，不核对引号里的数与行首的数是否同一——那是 EB-ROLL 的活。
+    """
+    out = []
+    for _name, _lineno, body in _section_lines(sections, CONTENT_SECTIONS):
+        for lineno, raw in body:
+            s = raw.strip()
+            if not _is_finding_line(s) or _is_exempt_line(s):
+                continue
+            own = _BRACKET.sub("", _own_part(s))
+            if not re.search(r"[0-9]", own):
+                continue
+            if not TRIPLE.search(s):
+                out.append(("EB-QUOTE", lineno, "带数字的行没挂齐「原句＋锚＋[S#]」"))
+
+    cited = set()
+    for _name, _lineno, body in _section_lines(sections, CONTENT_SECTIONS):
+        for _ln, raw in body:
+            cited |= set(CITE.findall(raw))
+
+    declared = {}
+    for _name, _lineno, body in _section_lines(sections, (SOURCE_SECTION,)):
+        for lineno, raw in body:
+            s = raw.strip()
+            m = SOURCE_LINE.match(s)
+            if m:
+                declared.setdefault(m.group("s"), lineno)
+    for s_id in sorted(cited - set(declared)):
+        out.append(("EB-QUOTE", 1, "正文引用了来源里没有的 [%s]" % s_id))
+    for s_id, lineno in sorted(declared.items(), key=lambda kv: kv[1]):
+        if s_id not in cited:
+            out.append(("EB-QUOTE", lineno,
+                        "来源登记了 [%s] 但正文未引用" % s_id))
+    return out
 
 
 def check_roll(head, sections, stray):
-    """道三 EB-ROLL：概况四数恒等 期初＋本期增加−本期减少＝期末（万元，容差 0.01）。"""
-    return _not_judged("EB-ROLL", "四数滚动恒等与缺数判定")
+    """道三 EB-ROLL：概况四数恒等 期初＋本期增加−本期减少＝期末（万元，容差 0.01）。
+
+    缺数时不按 0 算：先看口径节是否**真的**声明了未取到——`未取到：无` 不算声明
+    （那行字面也含「未取到」，只判关键字会把「什么都没缺」误读成「已声明缺数」，
+    于是删掉一行的反例就永远不红）。必须解析冒号后的尾巴。同一标签匹配到多行时
+    发「多义」并跳过比较，不瞎取第一条。
+    """
+    out = []
+    body = None
+    for name, _lineno, b in sections:
+        if name == "应付职工薪酬概况":
+            body = b
+            break
+    if body is None:
+        return out
+
+    wanted = ("期初余额", "本期增加", "本期减少", "期末余额")
+    hits = {k: [] for k in wanted}
+    for lineno, raw in body:
+        s = raw.strip()
+        if not _is_finding_line(s) or _is_exempt_line(s):
+            continue
+        label = _BRACKET.sub("", _own_part(s))
+        m = AMOUNT_WAN.search(label)
+        if not m:
+            continue
+        for key in wanted:
+            if key in label:
+                hits[key].append((lineno, _num(m.group(1))))
+                break
+
+    ambiguous = []
+    for key in wanted:
+        if len(hits[key]) > 1:
+            ambiguous.append(("EB-ROLL", hits[key][1][0],
+                              "多义：%s 匹配到 %d 行，不敢比"
+                              % (key, len(hits[key]))))
+    if ambiguous:
+        return out + ambiguous
+
+    missing = [k for k in wanted if not hits[k]]
+    if missing:
+        if _gap_declared(sections):
+            return out                     # 口径节真声明了缺数 ⇒ 跳过本道
+        out.append(("EB-ROLL", 1, "缺数：%s" % "／".join(missing)))
+        return out
+
+    open_bal = hits["期初余额"][0][1]
+    add = hits["本期增加"][0][1]
+    less = hits["本期减少"][0][1]
+    close_lineno, close = hits["期末余额"][0]
+    calc = open_bal + add - less
+    # 先归到分位再比：浮点下 |13,800.00 - 13,800.01| 会算成 0.010000000002，
+    # 直接 > 0.01 会把正好差一分的稿子误红。round 到两位是在做十进制定点比较，
+    # 不是放宽容差——差 0.02 照样红。
+    diff = round(calc - close, 2)
+    if abs(diff) > 0.01:
+        out.append(("EB-ROLL", close_lineno,
+                    "期初 %s ＋ 增加 %s − 减少 %s ＝ %s ≠ 期末 %s（差 %s）"
+                    % (_fmt(open_bal), _fmt(add), _fmt(less),
+                       _fmt(calc), _fmt(close), _fmt(diff))))
+    return out
 
 
 def check_plan(head, sections, stray):
@@ -180,6 +273,36 @@ _BRACKET = re.compile(r"〔[^〕]*〕")
 def _section_lines(sections, names):
     want = tuple(names)
     return [(n, l, b) for n, l, b in sections if n in want]
+
+
+_EMPTY_TAILS = ("无", "無", "None", "none", "—", "-", "–")
+
+
+def _gap_declared(sections):
+    """口径节是否**真的**声明了未取到：解析冒号后的尾巴，非空且非空值词才算。
+
+    `- 未取到：无` 字面含「未取到」，但它说的是「没缺」——只判关键字会把
+    这份稿子误读成「已声明缺数」，于是删掉一行的反例就永远不红。
+    """
+    for _name, _lineno, body in _section_lines(sections, (GAP_SECTION,)):
+        for _ln, raw in body:
+            s = raw.strip()
+            if "未取到" not in s:
+                continue
+            tail = s.split("未取到", 1)[1].lstrip("：:").strip()
+            if tail and tail not in _EMPTY_TAILS:
+                return True
+    return False
+
+
+def _num(s):
+    """`12,400.00` → 12400.0；去千分位逗号。"""
+    return float(s.replace(",", ""))
+
+
+def _fmt(x):
+    """金额统一留两位小数。"""
+    return "%.2f" % x
 
 
 def check_text(text):
@@ -278,7 +401,7 @@ def selftest():
     bad_section = DEMO[:_i] + DEMO[_j:]
     assert bad_section != DEMO, "删节型注入没落地"
     cases = (
-        ("好样应零发条（仅 EB-STRUCT 落字，其余计不可判）", DEMO, frozenset()),
+        ("好样应零发条（EB-STRUCT／EB-QUOTE／EB-ROLL 已落字，其余计不可判）", DEMO, frozenset()),
         ("形制：头部删掉「不构成投资建议」",
          _swap(DEMO, "不构成投资建议", "", "头部自标"), frozenset({"EB-STRUCT"})),
         ("形制：节标题写成认不出的样子（进 stray＋缺节）",
@@ -293,6 +416,30 @@ def selftest():
                "## 来源\n\n- [S1] 重复登记 | https://example.invalid/x.pdf | 检索日 2026-03-20\n\n## 来源\n\n",
                "同名节"),
          frozenset({"EB-STRUCT"})),
+        ("溯源：删掉某数字行的〔锚：…〕（整数行没挂齐三元组）",
+         _swap(DEMO, "〔锚：2025 年年报·第 258 页·应付职工薪酬〕[S1]\n- 本期增加",
+               "[S1]\n- 本期增加", "锚缺"),
+         frozenset({"EB-QUOTE"})),
+        ("溯源：来源节多登记一条正文没引用的 [S2]",
+         _swap(DEMO, "## 来源\n\n",
+               "## 来源\n\n- [S2] 未引用登记 | https://example.invalid/y.pdf | 检索日 2026-03-20\n",
+               "多登记"),
+         frozenset({"EB-QUOTE"})),
+        ("溯源：正文某处 [S1] 改成来源里没有的 [S9]",
+         _swap(DEMO, "〔锚：2025 年年报·第 259 页·离职后福利〕[S1]",
+               "〔锚：2025 年年报·第 259 页·离职后福利〕[S9]", "未登记引用"),
+         frozenset({"EB-QUOTE"})),
+        ("滚动：期末余额改 13,900.00（12,400＋8,600−7,200=13,800 对不上）",
+         _swap(DEMO, "13,800.00 万元「本集团应付职工薪酬期末余额",
+               "13,900.00 万元「本集团应付职工薪酬期末余额", "期末余额"),
+         frozenset({"EB-ROLL"})),
+        ("滚动：删掉「本期减少」行（口径节仍是「未取到：无」⇒ 未被豁免）",
+         _swap(DEMO, "- 本期减少〔口径：本期发生额〕7,200.00 万元「本集团本期应付职工薪酬减少额为人民币 7,200.00 万元」〔锚：2025 年年报·第 258 页·应付职工薪酬〕[S1]\n", "", "删本期减少"),
+         frozenset({"EB-ROLL"})),
+        ("滚动：删掉「本期减少」且口径节改成「未取到：本期减少额」⇒ 零发条（豁免生效）",
+         _swap(_swap(DEMO, "- 本期减少〔口径：本期发生额〕7,200.00 万元「本集团本期应付职工薪酬减少额为人民币 7,200.00 万元」〔锚：2025 年年报·第 258 页·应付职工薪酬〕[S1]\n", "", "删本期减少"),
+               "- 未取到：无", "- 未取到：本期减少额", "声明缺数"),
+         frozenset()),
     )
     bad = 0
     last_unjudged = ()
