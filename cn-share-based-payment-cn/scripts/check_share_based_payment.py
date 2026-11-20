@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""股份支付登记稿五道机检（骨架拍：只有 SP-STRUCT 落字）。
+"""股份支付登记稿五道机检（续拍 A：SP-STRUCT／SP-SUM／SP-VEST 三道落字）。
 
 本件读的是年报附注「股份支付」那一段：两类计量（权益结算／现金结算）、
 等待期内费用摊销、以及可行权数量的变动。
 
-本拍为骨架：SP-QUOTE／SP-SUM／SP-VEST／SP-LINE 四道调用即抛未落字，
-由 check_text 收进「不可判」——**未落字不等于零违例**。末行档数由
-`len(cases) + len(UNIMPLEMENTED)` 现算，不写死。
+已落字三道：SP-STRUCT（形制）、SP-SUM（两类费用之和对披露合计）、
+SP-VEST（可行权数量四数恒等）。SP-QUOTE／SP-LINE 两道仍登记为
+UNIMPLEMENTED，调用即抛，由 check_text 收进「不可判」——**未落字不等于零违例**。
+末行档数由 `len(cases) + len(UNIMPLEMENTED)` 现算，不写死。
 
 零网络、纯标准库、单文件；输入就是用户直供的附注文本。
 """
@@ -32,7 +33,7 @@ GAP_SECTION = "口径与未取到"
 SOURCE_SECTION = "来源"
 
 # 本拍只落 SP-STRUCT；其余四道登记在此，调用即抛未落字。
-UNIMPLEMENTED = ("SP-QUOTE", "SP-SUM", "SP-VEST", "SP-LINE")
+UNIMPLEMENTED = ("SP-QUOTE", "SP-LINE")
 
 HEADING = re.compile(r"^##(?!#)\s*(.+?)\s*$")
 NUMBERING = re.compile(r"^(?:[0-9]+[.、)]|[一二三四五六七八九十]+[、.])\s*")
@@ -81,12 +82,62 @@ def check_quote(head, sections, stray):
 
 def check_sum(head, sections, stray):
     """道三 SP-SUM：本期费用 权益结算＋现金结算 vs 披露的合计。"""
-    return _not_judged("SP-SUM", "两类之和比对合计行")
+    out = []
+    a = _pick(sections, "权益结算的股份支付", "本期确认的费用")
+    b = _pick(sections, "现金结算的股份支付", "本期确认的费用")
+    t_gen = _pick(sections, "股份支付概况", "总额") or _pick(sections, "股份支付概况", "合计")
+    t_cash = _pick(sections, "现金结算的股份支付", "合计")
+    totals = t_gen + [r for r in t_cash if r not in t_gen]
+    if not (a and b and totals):
+        if _gap_declared(sections):
+            return out
+        miss = [nm for nm, g in (("权益结算本期确认的费用", a),
+                                 ("现金结算本期确认的费用", b),
+                                 ("披露合计", totals)) if not g]
+        return [("SP-SUM", 1, "缺数：%s" % "／".join(miss))]
+    hit = _one("SP-SUM", out, (a, b), ("权益结算费用", "现金结算费用"))
+    if hit is not None:
+        return hit
+    x, y = a[0][1], b[0][1]
+    if len(totals) > 1 and abs(totals[0][1] - totals[1][1]) > 0.01:
+        out.append(("SP-SUM", totals[1][0],
+                    "两处披露合计互不相等：概况 %.2f vs 现金结算节 %.2f"
+                    % (totals[0][1], totals[1][1])))
+    for l, z, label in totals:
+        if abs(x + y - z) > 0.01:
+            out.append(("SP-SUM", l,
+                        "两类之和 %.2f ≠ 「%s」%.2f（差 %.2f）" % (x + y, label, z, x + y - z)))
+    return out
+
+
 
 
 def check_vest(head, sections, stray):
     """道四 SP-VEST：数量变动恒等式 期初+本期可行权−本期行权=期末。"""
-    return _not_judged("SP-VEST", "可行权数量变动的四数恒等")
+    out = []
+    allr = [(l, _own_qty(s), _own_label(s))
+            for l, s in _body(sections, "数量变动") if s.startswith("- ")]
+    allr = [r for r in allr if r[1] is not None]
+    b = [r for r in allr if "期初" in r[2]]
+    n = [r for r in allr if "新增" in r[2]]
+    e = [r for r in allr if "行权" in r[2] and "可行权" not in r[2]]
+    c = [r for r in allr if "期末" in r[2]]
+    if not (b and n and e and c):
+        if _gap_declared(sections):
+            return out
+        miss = [nm for nm, g in (("期初", b), ("新增", n), ("行权", e), ("期末", c)) if not g]
+        return [("SP-VEST", 1, "缺数：%s" % "／".join(miss))]
+    hit = _one("SP-VEST", out, (b, n, e, c), ("期初", "新增", "行权", "期末"))
+    if hit is not None:
+        return hit
+    B, N, E, C = b[0][1], n[0][1], e[0][1], c[0][1]
+    if abs((B + N - E) - C) > 0.01:
+        return [("SP-VEST", c[0][0],
+                 "四数恒等不成立：%.2f ＋ %.2f − %.2f ＝ %.2f，稿写 %.2f"
+                 % (B, N, E, B + N - E, C))]
+    return out
+
+
 
 
 def check_line(head, sections, stray):
@@ -198,6 +249,58 @@ def _fmt(x):
     return "%.2f" % x
 
 
+QTY_WAN_GU = re.compile(r"([0-9][0-9,]*(?:\.[0-9]+)?)\s*万股")
+
+
+def _own_qty(s):
+    """→ 行首自有部分（「」之前、去掉〔口径〕括注）里第一个「万股」的数量；没有返回 None。"""
+    own = _BRACKET.sub("", _own_part(s))
+    m = QTY_WAN_GU.search(own)
+    return _num(m.group(1)) if m else None
+
+
+def _body(sections, name):
+    for n, _l, b in sections:
+        if n == name:
+            return b
+    return []
+
+
+def _gap_declared(sections):
+    """→ 「口径与未取到」节里「未取到：」后面写了真东西（不是「无」）时为 True。"""
+    for _l, s in _body(sections, GAP_SECTION):
+        if "未取到" in s:
+            tail = s.split("未取到", 1)[1].lstrip("：: ").strip()
+            if tail and tail not in ("无", "無", "None", "none", "—", "-", "–"):
+                return True
+    return False
+
+
+def _pick(sections, name, kw, amt=None):
+    """→ [(行号, 数值, 标签)]；kw 是标签子串，amt 缺省取万元。"""
+    out = []
+    for l, s in _body(sections, name):
+        if not s.startswith("- "):
+            continue
+        label = _own_label(s)
+        if kw not in label:
+            continue
+        v = (amt or _own_amount)(s)
+        if v is None:
+            continue
+        out.append((l, v, label))
+    return out
+
+
+def _one(code, out, groups, names):
+    """四组数任一不唯一即发条；返回 None 表示可以继续比。"""
+    for g, nm in zip(groups, names):
+        if len(g) > 1:
+            out.append((code, g[1][0], "多义：%s 匹配到 %d 行，不敢比" % (nm, len(g))))
+            return out
+    return None
+
+
 def check_text(text):
     """→ (findings[(code, line, msg)], unjudged[(code, why)])。"""
     head, sections, stray = split_doc(text)
@@ -298,18 +401,25 @@ def _reorder(text):
     return out
 
 
+
+CASH_FEE_LINE = ("- 本期确认的费用〔口径：本期发生额〕2,800.00 万元"
+                 "「以现金结算的股份支付本期确认费用人民币 2,800.00 万元」"
+                 "〔锚：2025 年年报·第 269 页·股份支付〕[S1]")
+
+
 def selftest():
     """逐档现报；档数 = 逐档比对的档数 + UNIMPLEMENTED 的码数，**两段都从现场值算**。"""
     _i = DEMO.index("## 股份支付概况")
     _j = DEMO.index("## 权益结算的股份支付")
     bad_section = DEMO[:_i] + DEMO[_j:]
     cases = (
-        ("好样应零发条（仅 SP-STRUCT 落字，其余计不可判）", DEMO, frozenset()),
+        ("好样应零发条（SP-STRUCT／SP-SUM／SP-VEST 三道落字，SP-QUOTE／SP-LINE 计不可判）",
+         DEMO, frozenset()),
         ("形制：头部删掉「不构成投资建议」",
          DEMO.replace("不构成投资建议", "", 1), frozenset({"SP-STRUCT"})),
         ("形制：节标题写成认不出的样子（进 stray＋缺节）",
          DEMO.replace("## 权益结算的股份支付\n", "## 权益结算的股份支付明细\n", 1),
-         frozenset({"SP-STRUCT"})),
+         frozenset({"SP-STRUCT", "SP-SUM"})),
         ("形制：整节删掉「股份支付概况」",
          bad_section, frozenset({"SP-STRUCT"})),
         ("形制：节序颠倒（把现金结算节整段挪到权益结算节之前）",
@@ -319,6 +429,30 @@ def selftest():
                "## 来源\n\n- [S1] 重复登记 | https://example.invalid/x.pdf | 检索日 2026-03-20\n\n## 来源\n\n",
                "同名节"),
          frozenset({"SP-STRUCT"})),
+        ("合计：把「股份支付概况」的费用总额改大 1000（两类之和不再等于披露合计）",
+         _swap(DEMO, "本期确认的费用总额〔口径：本期发生额〕18,400.00",
+               "本期确认的费用总额〔口径：本期发生额〕19,400.00", "合计改大"),
+         frozenset({"SP-SUM"})),
+        ("合计：把现金结算节的「本期费用合计」改小 1000", 
+         _swap(DEMO, "本期费用合计〔口径：本期发生额〕18,400.00",
+               "本期费用合计〔口径：本期发生额〕17,400.00", "合计改小"),
+         frozenset({"SP-SUM"})),
+        ("缺数：现金结算的「本期确认的费用」那一行整行删掉，且未声明未取到",
+         _swap(DEMO, CASH_FEE_LINE + "\n", "", "现金费用行"),
+         frozenset({"SP-SUM"})),
+        ("数量：期末可行权 1,300 改成 1,400（四数恒等不再成立）",
+         _swap(DEMO, "1,300.00 万股", "1,400.00 万股", "期末数量"),
+         frozenset({"SP-VEST"})),
+        ("数量：期初可行权 1,200 改成 1,100（四数恒等不再成立）",
+         _swap(DEMO, "1,200.00 万股", "1,100.00 万股", "期初数量"),
+         frozenset({"SP-VEST"})),
+        ("跳过：删掉现金费用行但「口径与未取到」写明未取到 ⇒ SP-SUM 不发条",
+         _swap(_swap(DEMO, CASH_FEE_LINE + "\n", "", "现金费用行"),
+               "- 未取到：无", "- 未取到：现金结算的股份支付本期费用附注未单列", "未取到声明"),
+         frozenset()),
+        ("缺数：整节删掉「数量变动」且未声明未取到 ⇒ SP-VEST 报缺数（同时 SP-STRUCT 报缺节）",
+         DEMO.replace(DEMO[DEMO.index("## 数量变动"):DEMO.index("## 口径与未取到")], "", 1),
+         frozenset({"SP-STRUCT", "SP-VEST"})),
     )
     bad = 0
     last_unjudged = ()
