@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""股份支付登记稿五道机检（续拍 A：SP-STRUCT／SP-SUM／SP-VEST 三道落字）。
+"""股份支付登记稿五道机检（五道全部落字）。
 
 本件读的是年报附注「股份支付」那一段：两类计量（权益结算／现金结算）、
 等待期内费用摊销、以及可行权数量的变动。
 
-已落字三道：SP-STRUCT（形制）、SP-SUM（两类费用之和对披露合计）、
-SP-VEST（可行权数量四数恒等）。SP-QUOTE／SP-LINE 两道仍登记为
-UNIMPLEMENTED，调用即抛，由 check_text 收进「不可判」——**未落字不等于零违例**。
+五道判据：
+  SP-STRUCT 形制：头部三件自标、七节齐且按序、野节逐条发。
+  SP-QUOTE  溯源：带数字的行须挂齐「原句＋〔锚〕＋[S#]」；正文与来源节两向对上。
+  SP-SUM    加总：两类本期费用之和 ＝ 两处披露合计；两处合计互不相等本身即发条。
+  SP-VEST   恒等：期初 ＋ 新增 − 行权 ＝ 期末（万股）。
+  SP-LINE   红线：四组越界词（投资建议／前瞻预测／主观评价／越界口径）。
+
+退出码：0=五道都判过且零发条；1=有发条；3=读不了／空稿／仍有判据未落字。
+**只有 rc=0 才等于「查过且干净」**——不可判一律落在 3，不混进 0。
 末行档数由 `len(cases) + len(UNIMPLEMENTED)` 现算，不写死。
 
 零网络、纯标准库、单文件；输入就是用户直供的附注文本。
@@ -33,7 +39,7 @@ GAP_SECTION = "口径与未取到"
 SOURCE_SECTION = "来源"
 
 # 本拍只落 SP-STRUCT；其余四道登记在此，调用即抛未落字。
-UNIMPLEMENTED = ("SP-QUOTE", "SP-LINE")
+UNIMPLEMENTED = ()
 
 HEADING = re.compile(r"^##(?!#)\s*(.+?)\s*$")
 NUMBERING = re.compile(r"^(?:[0-9]+[.、)]|[一二三四五六七八九十]+[、.])\s*")
@@ -77,7 +83,38 @@ def check_struct(head, sections, stray):
 
 def check_quote(head, sections, stray):
     """道二 SP-QUOTE：数字行须挂齐「」原句＋〔锚〕＋[S#]；来源与正文两向对上。"""
-    return _not_judged("SP-QUOTE", "原句与锚、来源两向对应")
+    out = []
+    for name, _l, body in sections:
+        if name in (GAP_SECTION, SOURCE_SECTION):
+            continue
+        for l, row in body:
+            if not row.startswith("- ") or _is_exempt_line(row):
+                continue
+            own = _BRACKET.sub("", _own_part(row))
+            if not re.search(r"[0-9]", own):
+                continue
+            if not TRIPLE.search(row):
+                out.append(("SP-QUOTE", l, "带数字的行没挂齐「原句＋锚＋[S#]」"))
+    cited = set()
+    for name, _l, body in sections:
+        if name in (GAP_SECTION, SOURCE_SECTION):
+            continue
+        for _l2, row in body:
+            cited |= set(CITE.findall(row))
+    declared = {}
+    for name, _l, body in sections:
+        if name != SOURCE_SECTION:
+            continue
+        for l, row in body:
+            m = SOURCE_LINE.match(row.strip())
+            if m:
+                declared.setdefault(m.group("s"), l)
+    for s in sorted(cited - set(declared)):
+        out.append(("SP-QUOTE", 1, "正文引用了来源里没有的 [%s]" % s))
+    for s, l in sorted(declared.items(), key=lambda kv: kv[1]):
+        if s not in cited:
+            out.append(("SP-QUOTE", l, "来源登记了 [%s] 但正文未引用" % s))
+    return out
 
 
 def check_sum(head, sections, stray):
@@ -141,8 +178,32 @@ def check_vest(head, sections, stray):
 
 
 def check_line(head, sections, stray):
-    """道五 SP-LINE：红线词＋「股份支付概况」节缺。"""
-    return _not_judged("SP-LINE", "四类红线词与节缺")
+    """道五 SP-LINE：四组红线词，只在内容节扫。"""
+    out = []
+    for name, _l, body in sections:
+        if name not in CONTENT_SECTIONS:
+            continue
+        for l, row in body:
+            if _is_exempt_line(row):
+                continue
+            for gname, words in REDLINES:
+                hit = [w for w in words if w in row]
+                if not hit:
+                    continue
+                # 子串会叠：「不合理」里含「合理」，「显著低估」里含「低估」。
+                # 同一行同一组只报最长的那个，避免一句话被记成两三条。
+                keep = [w for w in hit if not any(w != o and w in o for o in hit)]
+                for w in keep:
+                    out.append(("SP-LINE", l, "红线词：%s（%s）" % (w, gname)))
+    return out
+
+
+REDLINES = (
+    ("投资建议", ("买入", "卖出", "增持", "减持", "目标价", "推荐", "建议持有")),
+    ("前瞻预测", ("预计", "预测", "有望", "将会", "看好", "预期增长")),
+    ("主观评价", ("合理", "不合理", "偏高", "偏低", "显著低估", "高估")),
+    ("越界口径", ("经常性损益", "扣非", "估值", "市盈率", "市值")),
+)
 
 
 CHECKS = (
@@ -413,8 +474,7 @@ def selftest():
     _j = DEMO.index("## 权益结算的股份支付")
     bad_section = DEMO[:_i] + DEMO[_j:]
     cases = (
-        ("好样应零发条（SP-STRUCT／SP-SUM／SP-VEST 三道落字，SP-QUOTE／SP-LINE 计不可判）",
-         DEMO, frozenset()),
+        ("好样应零发条（五道全落字，好样一个闹钟都不该响）", DEMO, frozenset()),
         ("形制：头部删掉「不构成投资建议」",
          DEMO.replace("不构成投资建议", "", 1), frozenset({"SP-STRUCT"})),
         ("形制：节标题写成认不出的样子（进 stray＋缺节）",
@@ -453,6 +513,36 @@ def selftest():
         ("缺数：整节删掉「数量变动」且未声明未取到 ⇒ SP-VEST 报缺数（同时 SP-STRUCT 报缺节）",
          DEMO.replace(DEMO[DEMO.index("## 数量变动"):DEMO.index("## 口径与未取到")], "", 1),
          frozenset({"SP-STRUCT", "SP-VEST"})),
+        ("溯源：把「权益结算本期确认的费用」那行的〔锚〕删掉 ⇒ 三重标记不齐",
+         _swap(DEMO,
+               "15,600.00 万元「以权益结算的股份支付本期确认费用人民币 15,600.00 万元」"
+               "〔锚：2025 年年报·第 268 页·股份支付〕[S1]",
+               "15,600.00 万元「以权益结算的股份支付本期确认费用人民币 15,600.00 万元」[S1]",
+               "删锚"),
+         frozenset({"SP-QUOTE"})),
+        ("溯源：把某行的 [S1] 改成 [S9]（正文引用来源里没有的号）",
+         _swap(DEMO, "〔锚：2025 年年报·第 270 页·股份支付〕[S1]",
+               "〔锚：2025 年年报·第 270 页·股份支付〕[S9]", "改引用号"),
+         frozenset({"SP-QUOTE"})),
+        ("溯源：来源节多登记一条 [S2] 但正文从不引用",
+         _swap(DEMO, "## 来源\n\n",
+               "## 来源\n\n- [S2] 未被引用的来源 | https://example.invalid/y.pdf | 检索日 2026-03-20\n",
+               "多登记来源"),
+         frozenset({"SP-QUOTE"})),
+        ("红线：内容节里插一行含「预计」（三重标记齐全，不惊动 SP-QUOTE）",
+         _swap(DEMO, "- 本期摊销额",
+               "- 预计下期摊销额〔口径：本期发生额〕15,600.00 万元"
+               "「本期摊销计入相关成本费用人民币 15,600.00 万元」"
+               "〔锚：2025 年年报·第 269 页·股份支付〕[S1]",
+               "插预计行"),
+         frozenset({"SP-LINE"})),
+        ("红线：内容节里插一行含「目标价」",
+         _swap(DEMO, "- 本期摊销额",
+               "- 目标价〔口径：本期〕15,600.00 万元"
+               "「本期摊销计入相关成本费用人民币 15,600.00 万元」"
+               "〔锚：2025 年年报·第 269 页·股份支付〕[S1]",
+               "插目标价行"),
+         frozenset({"SP-LINE"})),
     )
     bad = 0
     last_unjudged = ()
