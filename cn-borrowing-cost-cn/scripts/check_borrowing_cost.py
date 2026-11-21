@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""借款费用资本化登记稿·五道机检（续拍 A：BC-STRUCT 与 BC-QUOTE 已落字，其余三道计「不可判」）。
+"""借款费用资本化登记稿·五道机检（续拍 D：五道已全部落字）。
 
 用法:
     python3 check_borrowing_cost.py 我的登记稿.md   # rc=0 全过｜1 有发条｜2 用法错｜3 读不到/空稿/仍有判据未落字
@@ -33,8 +33,8 @@ REDLINES = (
                   "融资成本高", "财务风险", "资本结构优化", "杠杆空间")),
 )
 
-# 续拍 A：BC-STRUCT 与 BC-QUOTE 已落字，剩三道未落字。rc=3 只在「零发条且仍有未落字」时给。
-UNIMPLEMENTED = ("BC-CAP", "BC-SPLIT", "BC-LINE")
+# 续拍 D：五道全落字，rc=3 只留给读不到与空稿。
+UNIMPLEMENTED = ()
 
 NUM_LINE = re.compile(r"^\s*-\s*(?P<name>[^〔「]+?)\s*〔")
 
@@ -256,12 +256,120 @@ def check_bc_quote(text):
     return check_quote(text) + check_gap(text)
 
 
+BC_SPLIT_TOL = Decimal("0.01")
+BC_NUM_RE = re.compile(r"([-+]?\d[\d,]*\.?\d*)\s*(万元|%)")
+MISSING = object()   # 该行已写「未取到」⇒ 已声明的缺口：不报缺失、静默跳过
+
+
+def _num_in_section(text, section, label):
+    """在该节里找含 label 的项行，取行内第一个「万元／%」数。
+
+    只取原句（「」）之前那一段——原句里的数字是原文引用，不是登记值。
+    返回 Decimal；行不存在返回 None；该行已写「未取到」返回 MISSING。
+    """
+    secs, _ = section_map(text)
+    for _ln, raw in secs.get(section, []):
+        s = raw.strip()
+        if not s.startswith("-") or label not in s:
+            continue
+        head = s.split("「")[0]
+        if "未取到" in head:
+            return MISSING
+        m = BC_NUM_RE.search(head)
+        if m:
+            raw_num, unit = m.group(1), m.group(2)
+            return Decimal(raw_num) if unit == "%" else Decimal(raw_num.replace(",", ""))
+    return None
+
+
+def check_split(text):
+    out = []
+    total = _num_in_section(text, "借款费用概况", "利息支出合计")
+    cap = _num_in_section(text, "借款费用概况", "其中资本化")
+    exp = _num_in_section(text, "借款费用概况", "其中费用化")
+    if any(v is MISSING for v in (total, cap, exp)):
+        return out
+    if cap is None or exp is None:
+        out.append("BC-SPLIT 概况节需「其中资本化」与「其中费用化」两侧都登记，缺一侧不算")
+        return out
+    if total is None:
+        out.append("BC-SPLIT 概况节缺「利息支出合计」，两分无从复核")
+        return out
+    if (cap + exp - total).copy_abs() > BC_SPLIT_TOL:
+        out.append("BC-SPLIT 其中资本化 %.2f + 其中费用化 %.2f = %.2f ≠ 利息支出合计 %.2f（差 %.2f）"
+                   % (cap, exp, cap + exp, total, cap + exp - total))
+    return out
+
+
+def check_cap(text):
+    out = []
+    disclosed = _num_in_section(text, "借款费用概况", "其中资本化")
+    if disclosed is MISSING:
+        return out
+    if disclosed is None:
+        out.append("BC-CAP 概况节缺「其中资本化」，恒等无对照")
+        return out
+    sp_int = _num_in_section(text, "专门借款", "专门借款利息")
+    sp_idle = _num_in_section(text, "专门借款", "闲置资金收益")
+    gb_occ = _num_in_section(text, "一般借款", "加权平均占用额")
+    gb_rate = _num_in_section(text, "一般借款", "资本化率")
+    if any(v is MISSING for v in (sp_int, sp_idle, gb_occ, gb_rate)):
+        return out
+    missing = [n for n, v in (("专门借款利息", sp_int), ("闲置资金收益", sp_idle),
+                              ("加权平均占用额", gb_occ), ("资本化率", gb_rate)) if v is None]
+    if missing:
+        out.append("BC-CAP 任一侧缺失 ⇒ 整条跳过（缺：%s），不猜、不按 0 算" % "、".join(missing))
+        return out
+    sp = sp_int - sp_idle
+    gb = gb_occ * gb_rate / Decimal(100)
+    calc = sp + gb
+    if (calc - disclosed).copy_abs() > BC_SPLIT_TOL:
+        out.append("BC-CAP 专门(%.2f−%.2f=%.2f) + 一般(%.2f×%.2f%%=%.2f) = %.2f ≠ 披露资本化 %.2f（差 %.2f）"
+                   % (sp_int, sp_idle, sp, gb_occ, gb_rate, gb, calc, disclosed, calc - disclosed))
+    return out
+
+
+LINE_CLAUSE = re.compile(r"[；;。，,｜|]")
+
+
+def check_line(text):
+    """道五 BC-LINE：四组越界词，只扫四个内容节（口径与未取到／来源两节整节豁免）。
+
+    「」引文与〔…〕标签槽（口径／锚／自算）都不是本件断言——先洗掉再判：照抄附注的
+    「预计」、锚指向的「预计负债」那个科目名，都是出处与标签，不是本件下的判断。
+    再按 ；。，｜ 分句，含 [待人工] 或 未取到 的那一句跳过（判断位与缺口声明不是断言），
+    同句后半段照样判。同组命中只报不被别的命中词包含的那些（「不合理」在，「合理」就不再报）。
+    """
+    out = []
+    secs, _stray = section_map(text)
+    for name in CONTENT_SECTIONS:
+        for lineno, raw in secs.get(name, []):
+            s = raw.strip()
+            if not _is_finding_line(s):
+                continue
+            own = BRACKET.sub("", QUOTE.sub("", s))   # 洗掉引文与标签槽
+            for clause in LINE_CLAUSE.split(own):
+                if "[待人工]" in clause or "未取到" in clause:
+                    continue
+                hits = []
+                for group, words in REDLINES:
+                    got = [w for w in words if w in clause]
+                    if not got:
+                        continue
+                    kept = [w for w in got if not any(w != o and w in o for o in got)]
+                    hits.append((group, kept))
+                for group, kept in hits:
+                    out.append("BC-LINE L%d 红线〔%s〕命中「%s」：%s"
+                               % (lineno, group, "、".join(kept), clause.strip()[:44]))
+    return out
+
+
 CHECKS = {
     "BC-STRUCT": check_struct,
     "BC-QUOTE": check_bc_quote,
-    "BC-CAP": None,
-    "BC-SPLIT": None,
-    "BC-LINE": None,
+    "BC-CAP": check_cap,
+    "BC-SPLIT": check_split,
+    "BC-LINE": check_line,
 }
 
 DEMO = """# 示例材料（600000.SH）借款费用资本化登记稿
@@ -416,6 +524,51 @@ CASES = (
          "- 终止资本化时点〔口径：本期〕[待人工]",
          "- 终止资本化时点〔口径：本期〕未取到：终止资本化时点", 1).replace(
          "- 未取到：无", "- 未取到：终止资本化时点", 1),
+     0),
+    # 续拍 C：两分与恒等。数字取自 DEMO（356.00 = 302.50 + 53.50；205.00 = 217.50 − 12.50；
+    # 97.50 = 1950.00 × 5.00%），改任一侧都该被抓。
+    ("C1 两分：其中资本化 302.50 → 300.00（两分加不回合计，恒等也对不上）",
+     DEMO.replace(
+         "- 其中资本化〔口径：本期发生额〕302.50 万元「其中予以资本化的金额为人民币 302.50 万元」",
+         "- 其中资本化〔口径：本期发生额〕300.00 万元「其中予以资本化的金额为人民币 300.00 万元」", 1),
+     1),
+    ("C2 恒等：一般借款资本化率 5.00% → 6.00%（行内登记值与原句两处同改）",
+     DEMO.replace(
+         "- 一般借款资本化率〔口径：本期〕5.00%「一般借款资本化率为 5.00%」",
+         "- 一般借款资本化率〔口径：本期〕6.00%「一般借款资本化率为 6.00%」", 1),
+     1),
+    ("C3 恒等：删掉「闲置资金收益」整行 ⇒ 整条跳过并点名缺项，不按 0 算",
+     re.sub(r"- 闲置资金收益[^\n]*\n", "", DEMO),
+     1),
+    # 续拍 D：红线。四组词只扫四个内容节；引文与〔…〕标签槽先洗掉（照抄附注不算本件断言）；
+    # [待人工] 与 未取到 只豁免自己那一句。这几档缺了，BC-LINE 就等于没被尺子量过。
+    ("D1 红线：概况行里写「融资成本偏高」",
+     DEMO.replace(
+         "- 一般借款资本化金额〔口径：本期发生额〕97.50 万元",
+         "- 一般借款资本化金额 融资成本偏高〔口径：本期发生额〕97.50 万元", 1),
+     1),
+    ("D2 红线：原句里抄了「预计」不算本件断言 ⇒ 零发条",
+     DEMO.replace(
+         "「其中计入当期损益的金额为人民币 53.50 万元」",
+         "「公司预计其中计入当期损益的金额为人民币 53.50 万元」", 1),
+     0),
+    ("D3 红线：[待人工] 只豁免自己那一句，同句后半段照样发",
+     DEMO.replace(
+         "- 开始资本化时点〔口径：本期〕[待人工]",
+         "- 开始资本化时点 [待人工]；融资成本偏高", 1),
+     1),
+    ("D4 红线：口径与未取到整节豁免（该节写「目标价」也不发）",
+     DEMO.replace(
+         "  本件不判断融资成本高低、不预测以后期间利息，也不评价资本结构。",
+         "  本件不判断融资成本高低；这里提一句目标价也只是说明口径边界。", 1),
+     0),
+    # 标签槽误报的回归护栏：〔锚：…预计负债…〕指的是附注科目名，〔口径：…〕是标签，
+    # 两者都不是本件断言。不洗掉标签槽，照抄一个叫「预计负债」的科目就会被判红。
+    ("D5 红线：锚指向「预计负债」科目名不算断言 ⇒ 零发条",
+     DEMO.replace("第 231 页·借款费用", "第 231 页·预计负债", 1),
+     0),
+    ("D6 红线：口径槽里写「预计」是标签不是断言 ⇒ 零发条",
+     DEMO.replace("〔口径：本期发生额〕97.50", "〔口径：预计下年〕97.50", 1),
      0),
 )
 
