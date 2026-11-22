@@ -142,7 +142,16 @@ bash scripts/fixtures/run_fixtures.sh
 
 三档：① 机检自测（`--selftest` 的内置夹具）② 好样／坏样逐枚单跑 ③ 边界形逐枚单跑——每支注入都先断言真的落地了，只该红一道；另有六支对照样（引文里的「预计」、锚里的「预计负债」、口径槽标签、缺口两边都声明、口径与未取到整节豁免、`[待人工]` 整句）须零发条。零网络、零计费，产物只落临时目录，跑完即删。退码 `0` 全合期望、`1` 有不合、`3` 取值域故障（注入没落地，不读成「零违例」）。末行自报「档数=N｜不合=N｜不可判=N」。
 
-**包级单元测试（unittest）还没有**（下一拍建）。届时会补一件 `test_lease_liability.py`，覆盖入口契约、零输入与五道各自的行为；现在请用上面 runner 的档① 与 `--selftest` 代替——它们跑的是同一批内置夹具，零网络、零计费。
+**包级单元测试（unittest）现在就能跑**：
+
+```bash
+python3 tests/test_lease_liability.py
+python3 tests/test_lease_liability.py -v
+```
+
+13 条用例，覆盖四类：**入口契约**（无参 rc=2／文件不存在 rc=3／空稿 rc=3／`--selftest` 绿）；**零输入**（`--demo` 跑通、样例自身过机检、样例确定性、样例与好样夹具逐字节相同）；**判据行为**（坏样五道齐发、好样零发条）；**缺口静默与红线范围**（已声明缺口不判；锚里的科目名、引文里的「预计」都不判）。退码 `0` 全过、`1` 有不合。
+
+与上面 runner 的分工：runner 跑**判据夹具**（每支注入只该红一道、对照样不误伤），tests 跑**入口契约**与零输入这些脚本外壳的属性——夹具判不了它们，但用户第一次上手撞到的正是它们。
 
 ---
 
@@ -153,4 +162,5 @@ bash scripts/fixtures/run_fixtures.sh
 | `SKILL.md` | 技能说明与机检契约 |
 | `scripts/check_lease_liability.py` | 五道机检；`--selftest` 跑内置夹具，`--demo` 出样例 |
 | `scripts/fixtures/` | 好样 1 + 坏样 1 + 三档 runner |
+| `tests/test_lease_liability.py` | 包级单元测试（入口契约、零输入、判据行为） |
 | `CHANGELOG.md` | 版本变更记录 |
