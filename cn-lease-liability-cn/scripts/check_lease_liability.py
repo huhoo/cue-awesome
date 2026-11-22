@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""租赁负债与使用权资产登记稿·五道机检（骨架拍：LL-STRUCT 已落字，其余四道计「不可判」）。
+"""租赁负债与使用权资产登记稿·五道机检（续拍 A：LL-STRUCT 与 LL-QUOTE 已落字，其余三道计「不可判」）。
 
 用法:
     python3 check_lease_liability.py 我的租赁稿.md   # rc=0 全过｜1 有发条｜2 用法错｜3 读不到/空稿/仍有判据未落字
@@ -24,8 +24,30 @@ SECTIONS = (
 )
 CONTENT_SECTIONS = SECTIONS[:4]
 
-# 骨架拍：仅 LL-STRUCT 落字，其余四道未落字。rc=3 只在「零发条且仍有未落字」时给。
-UNIMPLEMENTED = ("LL-QUOTE", "LL-SPLIT", "LL-ASSET", "LL-LINE")
+# 续拍 A：LL-STRUCT 与 LL-QUOTE 已落字，剩三道未落字。rc=3 只在「零发条且仍有未落字」时给。
+UNIMPLEMENTED = ("LL-SPLIT", "LL-ASSET", "LL-LINE")
+
+BRACKET = re.compile(r"〔[^〕]*〕")
+QUOTE = re.compile(r"「[^」]*」")
+ANCHOR = re.compile(r"〔\s*锚\s*[:：]")
+CITE = re.compile(r"\[(S\d+)\]")
+SOURCE_LINE = re.compile(
+    r"^-\s*\[(?P<s>S\d+)\]\s*(?P<title>.+?)\s*\|\s*(?P<url>https?://\S+)\s*\|\s*"
+    r"检索日\s*(?P<d>\d{4}-\d{2}-\d{2})\s*$")
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _is_finding_line(s):
+    return s.startswith("- ") or s == "-"
+
+
+def _is_exempt_line(s):
+    return "未取到" in s or "[待人工]" in s or "〔自算〕" in s
+
+
+def _own_part(s):
+    i = s.find("「")
+    return s if i < 0 else s[:i]
 
 
 def section_map(text):
@@ -77,9 +99,71 @@ def check_struct(text):
     return out
 
 
+def check_quote(text):
+    """道二 LL-QUOTE：带数字的行须挂齐「」原句＋〔锚〕＋[S#]；来源与正文两向对上。
+
+    只认形，不核对引号里的数与行首的数是否同一——那是 LL-SPLIT／LL-ASSET 的活。
+    """
+    out = []
+    secs, _stray = section_map(text)
+
+    for name in CONTENT_SECTIONS:
+        for lineno, raw in secs.get(name, []):
+            s = raw.strip()
+            if not _is_finding_line(s) or _is_exempt_line(s):
+                continue
+            own = BRACKET.sub("", _own_part(s))
+            if not re.search(r"[0-9]", own):
+                continue
+            lacks = []
+            if not QUOTE.search(s):
+                lacks.append("「原句」")
+            if not ANCHOR.search(s):
+                lacks.append("〔锚：…〕")
+            if not CITE.search(s):
+                lacks.append("[S#]")
+            if lacks:
+                out.append("LL-QUOTE L%d 带数字的行缺 %s：%s"
+                           % (lineno, "＋".join(lacks), s[:48]))
+
+    cited = set()
+    for name in CONTENT_SECTIONS:
+        for _ln, raw in secs.get(name, []):
+            cited |= set(CITE.findall(raw))
+
+    declared = {}
+    for lineno, raw in secs.get("来源", []):
+        s = raw.strip()
+        if not s.startswith("-"):
+            continue
+        sm = re.search(r"\[(S\d+)\]", s)
+        if not sm:
+            out.append("LL-QUOTE L%d 来源行没有 [S#] 编号：%s" % (lineno, s[:48]))
+            continue
+        # 先登记编号、再验形态：否则「检索日格式错」会让这条 [S#] 被判成「没登记」，
+        # 一条缺陷冒充两条。
+        declared.setdefault(sm.group(1), lineno)
+        if SOURCE_LINE.match(s):
+            continue
+        d = re.search(r"检索日\s*(\S+)", s)
+        if d and not DATE.match(d.group(1)):
+            out.append("LL-QUOTE L%d [%s] 检索日不是 YYYY-MM-DD：%s"
+                       % (lineno, sm.group(1), d.group(1)))
+        else:
+            out.append("LL-QUOTE L%d 来源行不合「- [S#] 标题 | URL | 检索日 YYYY-MM-DD」：%s"
+                       % (lineno, s[:48]))
+
+    for s_id in sorted(cited - set(declared)):
+        out.append("LL-QUOTE L1 正文引用了来源里没有的 [%s]" % s_id)
+    for s_id, lineno in sorted(declared.items(), key=lambda kv: kv[1]):
+        if s_id not in cited:
+            out.append("LL-QUOTE L%d 来源登记了 [%s] 但正文未引用" % (lineno, s_id))
+    return out
+
+
 CHECKS = {
     "LL-STRUCT": check_struct,
-    "LL-QUOTE": None,
+    "LL-QUOTE": check_quote,
     "LL-SPLIT": None,
     "LL-ASSET": None,
     "LL-LINE": None,
@@ -183,7 +267,7 @@ _NO_SOURCE = DEMO[:DEMO.index("## 来源")]
 assert _NO_SOURCE != DEMO and "## 来源" not in _NO_SOURCE, "乱序档底稿没摘掉来源节"
 
 CASES = (
-    ("好样应零发条（仅 LL-STRUCT 落字，其余计不可判）", DEMO, 0),
+    ("好样应零发条（LL-STRUCT 与 LL-QUOTE 落字，其余计不可判）", DEMO, 0),
     ("头部删掉「不构成投资建议」", DEMO.replace(" ｜ 不构成投资建议", "", 1), 1),
     ("删掉「使用权资产」整节", re.sub(r"## 使用权资产\n(.*?)(?=\n## )", "", DEMO, flags=re.S), 1),
     ("「来源」节写了两次（重复节记 stray）", DEMO + "\n## 来源\n\n- [S2] 重复登记的一份\n", 1),
@@ -196,6 +280,24 @@ CASES = (
          "## 来源\n\n- [S1] 示例材料 2025 年年度报告·附注·租赁 | "
          "https://example.invalid/600000_2025_notes.pdf | 检索日 2025-04-20\n\n## 租赁变更与重估\n", 1,
      ), 1),
+    # 以下四档是 LL-QUOTE 的正反例（本拍新增）。
+    ("LL-QUOTE：数字行丢了原句与锚（三元组缺两件）",
+     DEMO.replace(
+         "- 租赁负债一年内到期〔口径：本期末〕1,200.00 万元「一年内到期的租赁负债为人民币 1,200.00 万元」"
+         "〔锚：2025 年年报·第 213 页·租赁〕[S1]",
+         "- 租赁负债一年内到期〔口径：本期末〕1,200.00 万元", 1),
+     1),
+    ("LL-QUOTE：来源行检索日写成 2025/04/20（斜杠式）",
+     DEMO.replace("检索日 2025-04-20", "检索日 2025/04/20", 1), 1),
+    ("LL-QUOTE：正文引了未登记的 [S9]",
+     DEMO.replace("[S1]", "[S9]", 1), 1),
+    # 护栏：[待人工] 行整体豁免，引文里的数字不触发三元组要求。
+    # 不许为了上面三档变红而把 [待人工] 的豁免写死——那会让本该豁免的行重被判红。
+    ("LL-QUOTE 反证：引文里带数字不算本件断言（[待人工] 行豁免）⇒ 零发条",
+     DEMO.replace(
+         "- 短期租赁与低价值资产租赁简化处理〔口径：本期〕[待人工]",
+         "- 短期租赁与低价值资产租赁简化处理〔口径：本期〕[待人工]（原文写「低于 5 万元的按简化处理」）", 1),
+     0),
 )
 
 
