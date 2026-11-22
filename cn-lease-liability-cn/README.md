@@ -134,14 +134,19 @@ curl -sS -X POST "$MCP_ENDPOINT" \
 
 ## 七、跑夹具与测试
 
-**（待补，下一拍建。）** 目前本件还没有 fixtures 与 tests，下面两行现在跑不了：
+**离线样例 runner 现在就能跑**：
 
 ```bash
 bash scripts/fixtures/run_fixtures.sh
-python3 tests/test_lease_liability.py
 ```
 
-将要有的三档：机检自测（`--selftest` 的内置夹具）／好样坏样逐枚单跑／在好样上逐处替换做正反对照（该红的红、该不红的不红）。现状请用 `--selftest` 代替：它是内置的夹具，现跑即可，零网络、零计费。
+三档：① 机检自测（`--selftest` 的内置夹具）② 好样／坏样逐枚单跑 ③ 边界形逐枚单跑——每支注入都先断言真的落地了，只该红一道；另有六支对照样（引文里的「预计」、锚里的「预计负债」、口径槽标签、缺口两边都声明、口径与未取到整节豁免、`[待人工]` 整句）须零发条。零网络、零计费，产物只落临时目录，跑完即删。退码 `0` 全合期望、`1` 有不合、`3` 取值域故障（注入没落地，不读成「零违例」）。末行自报「档数=N｜不合=N｜不可判=N」。
+
+**包级测试仍是待补，现在跑不了**（下一拍建）：
+
+```bash
+python3 tests/test_lease_liability.py
+```
 
 ---
 
@@ -151,3 +156,5 @@ python3 tests/test_lease_liability.py
 |---|---|
 | `SKILL.md` | 技能说明与机检契约 |
 | `scripts/check_lease_liability.py` | 五道机检；`--selftest` 跑内置夹具，`--demo` 出样例 |
+| `scripts/fixtures/` | 好样 1 + 坏样 1 + 三档 runner |
+| `CHANGELOG.md` | 版本变更记录 |
