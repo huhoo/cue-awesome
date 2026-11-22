@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""租赁负债与使用权资产登记稿·五道机检（续拍 A：LL-STRUCT 与 LL-QUOTE 已落字，其余三道计「不可判」）。
+"""租赁负债与使用权资产登记稿·五道机检（续拍 B：LL-LINE 一道未落字，其余四道已落字）。
 
 用法:
     python3 check_lease_liability.py 我的租赁稿.md   # rc=0 全过｜1 有发条｜2 用法错｜3 读不到/空稿/仍有判据未落字
@@ -10,6 +10,7 @@
 """
 import re
 import sys
+from decimal import Decimal
 
 SLUG = "cue-cn-lease-liability-cn"
 CODES = ("LL-STRUCT", "LL-QUOTE", "LL-SPLIT", "LL-ASSET", "LL-LINE")
@@ -24,8 +25,8 @@ SECTIONS = (
 )
 CONTENT_SECTIONS = SECTIONS[:4]
 
-# 续拍 A：LL-STRUCT 与 LL-QUOTE 已落字，剩三道未落字。rc=3 只在「零发条且仍有未落字」时给。
-UNIMPLEMENTED = ("LL-SPLIT", "LL-ASSET", "LL-LINE")
+# 续拍 B：LL-SPLIT 与 LL-ASSET 落字，仅 LL-LINE 未落字。rc=3 只在「零发条且仍有未落字」时给。
+UNIMPLEMENTED = ("LL-LINE",)
 
 BRACKET = re.compile(r"〔[^〕]*〕")
 QUOTE = re.compile(r"「[^」]*」")
@@ -161,11 +162,85 @@ def check_quote(text):
     return out
 
 
+TOL = Decimal("0.01")
+NUM_RE = re.compile(r"([0-9][0-9,]*(?:\.[0-9]+)?)\s*(万元|%)")
+MISSING = object()   # 该行已写「未取到」⇒ 已声明的缺口：不报缺失、整条静默跳过
+
+
+def _num_in_section(text, section, label):
+    """在该节里找含 label 的项行，取行内第一个「万元／%」数（登记值）。
+
+    只取原句（「」）之前那一段——原句里的数字是原文引用，不是登记值。
+    返回 Decimal；找不到该行、或行在但取不到数 → None（该登记没登记）；
+    该行已写「未取到」→ MISSING（缺口已在口径节声明，静默跳过、不重复计缺陷）。
+    """
+    secs, _ = section_map(text)
+    for _ln, raw in secs.get(section, []):
+        s = raw.strip()
+        if not s.startswith("-") or label not in s:
+            continue
+        head = s.split("「")[0]
+        if "未取到" in head:
+            return MISSING
+        m = NUM_RE.search(head)
+        if m:
+            return Decimal(m.group(1).replace(",", ""))
+    return None
+
+
+def check_split(text):
+    """道三 LL-SPLIT：三个到期分档之和 vs 未折现租赁付款额合计。已声明缺口整条跳过。"""
+    out = []
+    names = ("一年内到期", "一到三年到期", "三年以上到期", "未折现租赁付款额合计")
+    vals = [_num_in_section(text, "租赁负债", n) for n in names]
+    if any(v is MISSING for v in vals):
+        return out
+    missing = [n for n, v in zip(names, vals) if v is None]
+    if missing:
+        for n in missing:
+            if n == "未折现租赁付款额合计":
+                out.append("LL-SPLIT 租赁负债节缺「%s」，无对照（整条跳过，不按 0 算）" % n)
+            else:
+                out.append("LL-SPLIT 租赁负债节缺「%s」，分档加不回合计（整条跳过，不按 0 算）" % n)
+        return out
+    tiers, total = vals[:3], vals[3]
+    s = tiers[0] + tiers[1] + tiers[2]
+    if (s - total).copy_abs() > TOL:
+        out.append("LL-SPLIT 一年内到期 %.2f + 一到三年到期 %.2f + 三年以上到期 %.2f = %.2f "
+                   "≠ 未折现租赁付款额合计 %.2f（差 %.2f）"
+                   % (tiers[0], tiers[1], tiers[2], s, total, s - total))
+    return out
+
+
+def check_asset(text):
+    """道四 LL-ASSET：原值 − 累计折旧 − 减值准备 vs 账面价值。已声明缺口整条跳过。"""
+    out = []
+    names = ("使用权资产原值", "使用权资产累计折旧", "使用权资产减值准备", "使用权资产账面价值")
+    vals = [_num_in_section(text, "使用权资产", n) for n in names]
+    if any(v is MISSING for v in vals):
+        return out
+    missing = [n for n, v in zip(names, vals) if v is None]
+    if missing:
+        for n in missing:
+            if n == "使用权资产账面价值":
+                out.append("LL-ASSET 使用权资产节缺「%s」，勾稽无对照（整条跳过，不按 0 算）" % n)
+            else:
+                out.append("LL-ASSET 使用权资产节缺「%s」，减法那一层无从复核（整条跳过，不按 0 算）" % n)
+        return out
+    orig, dep, imp, book = vals
+    calc = orig - dep - imp
+    if (calc - book).copy_abs() > TOL:
+        out.append("LL-ASSET 原值 %.2f − 累计折旧 %.2f − 减值准备 %.2f = %.2f "
+                   "≠ 账面价值 %.2f（差 %.2f）"
+                   % (orig, dep, imp, calc, book, calc - book))
+    return out
+
+
 CHECKS = {
     "LL-STRUCT": check_struct,
     "LL-QUOTE": check_quote,
-    "LL-SPLIT": None,
-    "LL-ASSET": None,
+    "LL-SPLIT": check_split,
+    "LL-ASSET": check_asset,
     "LL-LINE": None,
 }
 
@@ -267,7 +342,7 @@ _NO_SOURCE = DEMO[:DEMO.index("## 来源")]
 assert _NO_SOURCE != DEMO and "## 来源" not in _NO_SOURCE, "乱序档底稿没摘掉来源节"
 
 CASES = (
-    ("好样应零发条（LL-STRUCT 与 LL-QUOTE 落字，其余计不可判）", DEMO, 0),
+    ("好样应零发条（LL-STRUCT／LL-QUOTE／LL-SPLIT／LL-ASSET 落字，LL-LINE 计不可判）", DEMO, 0),
     ("头部删掉「不构成投资建议」", DEMO.replace(" ｜ 不构成投资建议", "", 1), 1),
     ("删掉「使用权资产」整节", re.sub(r"## 使用权资产\n(.*?)(?=\n## )", "", DEMO, flags=re.S), 1),
     ("「来源」节写了两次（重复节记 stray）", DEMO + "\n## 来源\n\n- [S2] 重复登记的一份\n", 1),
@@ -298,6 +373,27 @@ CASES = (
          "- 短期租赁与低价值资产租赁简化处理〔口径：本期〕[待人工]",
          "- 短期租赁与低价值资产租赁简化处理〔口径：本期〕[待人工]（原文写「低于 5 万元的按简化处理」）", 1),
      0),
+    # 续拍 B：两道勾稽。DEMO 的数字本来就自洽（1,200+2,400+3,600=7,200；8,000−2,400−0=5,600），
+    # 接上判据后好样仍须零发条——若变红，说明取数取错了。
+    ("B2 分档：三年以上到期 3,600.00 → 3,900.00 ⇒ 只发 LL-SPLIT",
+     DEMO.replace("3,600.00 万元", "3,900.00 万元", 1), 1),
+    ("B3 勾稽：累计折旧 2,400.00 → 2,000.00 ⇒ 只发 LL-ASSET",
+     DEMO.replace(
+         "- 使用权资产累计折旧〔口径：本期末〕2,400.00 万元",
+         "- 使用权资产累计折旧〔口径：本期末〕2,000.00 万元", 1),
+     1),
+    # 缺口反证（护栏）：某格写成「未取到」且口径节已声明 ⇒ 整条静默跳过、零发条。
+    # 不许为了让 B2／B3 变红而把「已声明缺口」也报成缺失——那会把合规稿判红。
+    ("B4 缺口反证：三年以上到期写「未取到」且口径节已声明 ⇒ 零发条（静默跳过）",
+     DEMO.replace(
+         "- 租赁负债三年以上到期〔口径：本期末〕3,600.00 万元「三年以上到期的租赁负债为人民币 3,600.00 万元」"
+         "〔锚：2025 年年报·第 213 页·租赁〕[S1]",
+         "- 未取到：三年以上到期", 1).replace(
+         "- 未取到：无", "- 未取到：三年以上到期", 1),
+     0),
+    ("B5 勾稽：删掉「使用权资产减值准备」整行 ⇒ 发 LL-ASSET 并点名缺项",
+     re.sub(r"- 使用权资产减值准备[^\n]*\n", "", DEMO),
+     1),
 )
 
 
