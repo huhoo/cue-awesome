@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""租赁负债与使用权资产登记稿·五道机检（续拍 B：LL-LINE 一道未落字，其余四道已落字）。
+"""租赁负债与使用权资产登记稿·五道机检（续拍 C：五道已全部落字）。
 
 用法:
     python3 check_lease_liability.py 我的租赁稿.md   # rc=0 全过｜1 有发条｜2 用法错｜3 读不到/空稿/仍有判据未落字
@@ -25,8 +25,18 @@ SECTIONS = (
 )
 CONTENT_SECTIONS = SECTIONS[:4]
 
-# 续拍 B：LL-SPLIT 与 LL-ASSET 落字，仅 LL-LINE 未落字。rc=3 只在「零发条且仍有未落字」时给。
-UNIMPLEMENTED = ("LL-LINE",)
+# 续拍 C：五道全落字，rc=3 只留给读不到、空稿与（万一的）未落字。
+UNIMPLEMENTED = ()
+
+REDLINES = (
+    ("投资建议", ("买入", "卖出", "增持", "减持", "目标价", "推荐", "建议持有")),
+    ("前瞻预测", ("预计", "预测", "有望", "将会", "看好", "预期增长", "预判")),
+    ("主观评价", ("合理", "不合理", "偏高", "偏低", "高估", "低估", "显著偏低", "显著偏高")),
+    ("越界口径", ("租赁融资成本高", "融资成本高", "财务风险", "资本结构优化", "杠杆空间",
+                  "融资租赁更划算", "经营租赁优于")),
+)
+
+LINE_CLAUSE = re.compile(r"[；;。，,｜|]")
 
 BRACKET = re.compile(r"〔[^〕]*〕")
 QUOTE = re.compile(r"「[^」]*」")
@@ -165,16 +175,19 @@ def check_quote(text):
 TOL = Decimal("0.01")
 NUM_RE = re.compile(r"([0-9][0-9,]*(?:\.[0-9]+)?)\s*(万元|%)")
 MISSING = object()   # 该行已写「未取到」⇒ 已声明的缺口：不报缺失、整条静默跳过
+NO_NUM = object()    # 行在、但行首那段取不到「万元」数（如单位写成「元」）：不是「缺项」，是取不到数
 
 
 def _num_in_section(text, section, label):
     """在该节里找含 label 的项行，取行内第一个「万元／%」数（登记值）。
 
     只取原句（「」）之前那一段——原句里的数字是原文引用，不是登记值。
-    返回 Decimal；找不到该行、或行在但取不到数 → None（该登记没登记）；
-    该行已写「未取到」→ MISSING（缺口已在口径节声明，静默跳过、不重复计缺陷）。
+    返回 Decimal；该行已写「未取到」→ MISSING（缺口已在口径节声明，静默跳过、不重复计缺陷）；
+    行在但取不到「万元」数 → NO_NUM（与「行不存在」分开，措辞不能混成「缺项」）；
+    找不到该行 → None。
     """
     secs, _ = section_map(text)
+    saw_line = False
     for _ln, raw in secs.get(section, []):
         s = raw.strip()
         if not s.startswith("-") or label not in s:
@@ -182,10 +195,23 @@ def _num_in_section(text, section, label):
         head = s.split("「")[0]
         if "未取到" in head:
             return MISSING
+        saw_line = True
         m = NUM_RE.search(head)
         if m:
             return Decimal(m.group(1).replace(",", ""))
-    return None
+    return NO_NUM if saw_line else None
+
+
+def _missing_msgs(code, section, names, vals, role):
+    """把「行不存在」与「行在但取不到万元金额」两类分开成消息。"""
+    out = []
+    for n, v in zip(names, vals):
+        if v is None:
+            out.append("%s %s节缺「%s」，%s（整条跳过，不按 0 算）" % (code, section, n, role.get(n, "无从复核")))
+        elif v is NO_NUM:
+            out.append("%s %s节「%s」行取不到万元金额（数没写成「N 万元」，整条跳过，不按 0 算）"
+                       % (code, section, n))
+    return out
 
 
 def check_split(text):
@@ -195,14 +221,11 @@ def check_split(text):
     vals = [_num_in_section(text, "租赁负债", n) for n in names]
     if any(v is MISSING for v in vals):
         return out
-    missing = [n for n, v in zip(names, vals) if v is None]
-    if missing:
-        for n in missing:
-            if n == "未折现租赁付款额合计":
-                out.append("LL-SPLIT 租赁负债节缺「%s」，无对照（整条跳过，不按 0 算）" % n)
-            else:
-                out.append("LL-SPLIT 租赁负债节缺「%s」，分档加不回合计（整条跳过，不按 0 算）" % n)
-        return out
+    bad = _missing_msgs("LL-SPLIT", "租赁负债", names, vals, {
+        "未折现租赁付款额合计": "无对照",
+    })
+    if bad:
+        return out + bad
     tiers, total = vals[:3], vals[3]
     s = tiers[0] + tiers[1] + tiers[2]
     if (s - total).copy_abs() > TOL:
@@ -219,14 +242,14 @@ def check_asset(text):
     vals = [_num_in_section(text, "使用权资产", n) for n in names]
     if any(v is MISSING for v in vals):
         return out
-    missing = [n for n, v in zip(names, vals) if v is None]
-    if missing:
-        for n in missing:
-            if n == "使用权资产账面价值":
-                out.append("LL-ASSET 使用权资产节缺「%s」，勾稽无对照（整条跳过，不按 0 算）" % n)
-            else:
-                out.append("LL-ASSET 使用权资产节缺「%s」，减法那一层无从复核（整条跳过，不按 0 算）" % n)
-        return out
+    bad = _missing_msgs("LL-ASSET", "使用权资产", names, vals, {
+        "使用权资产原值": "减法那一层无从复核",
+        "使用权资产累计折旧": "减法那一层无从复核",
+        "使用权资产减值准备": "减法那一层无从复核",
+        "使用权资产账面价值": "勾稽无对照",
+    })
+    if bad:
+        return out + bad
     orig, dep, imp, book = vals
     calc = orig - dep - imp
     if (calc - book).copy_abs() > TOL:
@@ -236,12 +259,41 @@ def check_asset(text):
     return out
 
 
+def check_line(text):
+    """道五 LL-LINE：四组越界词，只扫四个内容节（口径与未取到／来源两节整节豁免）。
+
+    「」引文与〔…〕标签槽（口径／锚／自算）都不是本件断言——先洗掉再判：照抄附注的
+    「预计」、锚指向的「预计负债」那个科目名，都是出处与标签，不是本件下的判断。
+    再按分句判，含 [待人工] 或 未取到 的那一句跳过，同句后半段照样判。
+    同组命中只报不被别的命中词包含的那些。
+    """
+    out = []
+    secs, _stray = section_map(text)
+    for name in CONTENT_SECTIONS:
+        for lineno, raw in secs.get(name, []):
+            s = raw.strip()
+            if not _is_finding_line(s):
+                continue
+            own = BRACKET.sub("", QUOTE.sub("", s))   # 洗掉引文与标签槽
+            for clause in LINE_CLAUSE.split(own):
+                if "[待人工]" in clause or "未取到" in clause:
+                    continue
+                for group, words in REDLINES:
+                    got = [w for w in words if w in clause]
+                    if not got:
+                        continue
+                    kept = [w for w in got if not any(w != o and w in o for o in got)]
+                    out.append("LL-LINE L%d 红线〔%s〕命中「%s」：%s"
+                               % (lineno, group, "、".join(kept), clause.strip()[:44]))
+    return out
+
+
 CHECKS = {
     "LL-STRUCT": check_struct,
     "LL-QUOTE": check_quote,
     "LL-SPLIT": check_split,
     "LL-ASSET": check_asset,
-    "LL-LINE": None,
+    "LL-LINE": check_line,
 }
 
 DEMO = """# 示例材料（600000.SH）租赁登记稿
@@ -342,7 +394,7 @@ _NO_SOURCE = DEMO[:DEMO.index("## 来源")]
 assert _NO_SOURCE != DEMO and "## 来源" not in _NO_SOURCE, "乱序档底稿没摘掉来源节"
 
 CASES = (
-    ("好样应零发条（LL-STRUCT／LL-QUOTE／LL-SPLIT／LL-ASSET 落字，LL-LINE 计不可判）", DEMO, 0),
+    ("好样应零发条（五道全落字）", DEMO, 0),
     ("头部删掉「不构成投资建议」", DEMO.replace(" ｜ 不构成投资建议", "", 1), 1),
     ("删掉「使用权资产」整节", re.sub(r"## 使用权资产\n(.*?)(?=\n## )", "", DEMO, flags=re.S), 1),
     ("「来源」节写了两次（重复节记 stray）", DEMO + "\n## 来源\n\n- [S2] 重复登记的一份\n", 1),
@@ -394,6 +446,35 @@ CASES = (
     ("B5 勾稽：删掉「使用权资产减值准备」整行 ⇒ 发 LL-ASSET 并点名缺项",
      re.sub(r"- 使用权资产减值准备[^\n]*\n", "", DEMO),
      1),
+    # 续拍 C：红线。四组词只扫四个内容节；引文与〔…〕标签槽先洗掉（照抄附注不算本件断言）；
+    # [待人工] 与 未取到 只豁免自己那一句。这几档缺了，LL-LINE 等于没被尺子量过。
+    ("C1 红线：正文写「租赁融资成本偏高」⇒ 发 LL-LINE（两道勾稽的数没动，不该跟着红）",
+     DEMO.replace(
+         "- 增量借款利率〔口径：本期〕4.75%",
+         "- 增量借款利率 租赁融资成本偏高〔口径：本期〕4.75%", 1),
+     1),
+    # 反证档：引文里照抄附注的「预计」不是本件断言。
+    ("C2 红线反证：引文里照抄的「预计」⇒ 零发条",
+     DEMO.replace(
+         "「本期新增使用权资产人民币 900.00 万元」",
+         "「公司预计本期新增使用权资产人民币 900.00 万元」", 1),
+     0),
+    # 反证档：〔锚：…预计负债…〕指向的是附注科目名，不是本件判断。
+    ("C3 红线反证：锚指向「预计负债」科目名 ⇒ 零发条",
+     DEMO.replace("第 213 页·租赁", "第 213 页·预计负债", 1),
+     0),
+    # 反证档：[待人工] 那一句整体豁免（判断位不是断言），同句后半段仍照样判。
+    ("C4 红线反证：[待人工] 行里写评价词 ⇒ 零发条",
+     DEMO.replace(
+         "- 租赁期重估影响〔口径：本期发生额〕[待人工]",
+         "- 租赁期重估影响 是否偏高〔口径：本期发生额〕[待人工]", 1),
+     0),
+    # 反证档：「口径与未取到」整节豁免（口径声明不是断言）。
+    ("C5 红线反证：口径与未取到节里写「预计」⇒ 零发条（整节豁免）",
+     DEMO.replace(
+         "  本件不评价租赁融资安排是否划算，也不预测以后期间租金。",
+         "  本件不评价租赁融资安排是否划算，也不预测以后期间租金；下年预计无新增。", 1),
+     0),
 )
 
 
