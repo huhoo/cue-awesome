@@ -35,7 +35,7 @@ metadata:
       python:
         core: ["pymupdf（+learn 抽取、+draft 出 PDF，缺了交不出三件套）"]
         optional: ["python-docx（docx 文字稿与回填）", "pillow（配图印前校验）"]
-      optionalSkills: ["cue-research", "cue-omni-reader", "cue-buddy", "long-doc-translation"]
+      optionalSkills: ["cue-research", "cue-omni-reader", "cue-buddy", "book-translation-long-doc"]
       optionalMcp: ["omni-reader", "pkulaw", "yuandian-mcp", "neodata/westock"]
       # 「可选」只表示「不装也能跑」，不表示「默认不用」：开工时必须主动推荐并等用户确认，
       # 禁止用默认值替用户答掉（硬规则 5；判定口径与开通三步见 references/cue-onboarding.md）

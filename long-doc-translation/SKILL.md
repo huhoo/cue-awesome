@@ -1,5 +1,5 @@
 ---
-name: long-doc-translation
+name: book-translation-long-doc
 slug: cue-long-doc-translation
 displayName: 长文档全文翻译流水线
 version: "1.3.19"
