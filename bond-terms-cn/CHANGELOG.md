@@ -1,5 +1,13 @@
 # 更新日志
 
+### 0.1.3 — 2026-12-26（Cue 入口换代：原文腿首选统一 `cue_search`，`cue-data-mcp` 降为兼容回退；能力与判据零改动）
+- 改因：Cue 官方统一了接入面——结构化取数一律走统一入口 `cue_search`（统一 Cue MCP / `cue search` CLI），官方 `cue-data-mcp` 已自陈为迁移兼容名（其技能面原文：This compatibility name helps existing users migrate. Use the `cue-cli` Skill for new integrations）。本包此前把数据腿写成 `cue-data-mcp`，读者照面文装到的是一枚已降级的名字。
+- 改法（逐处看原文再改，不做批量替换）：①中英技能面 `recommendedSkills` 各去掉 `cue-data-mcp`、加 `cue-cli`（**键里只有两枚，换完仍是两枚**，键名不动）；②技能面 §4 数据通道节首插「### 4.0 入口换代」（英文面同位「### 4.0 Entry-point migration」），写首选（统一入口 `cue_search`）与兼容回退（分域直连）两档＋四条纪律（受理即存 ID 不重发、计费只转述服务端返回、`resolved_kind` 决定读哪个结果、缺数不补数）；③双语说明面「装这两枚」那句的原文腿位与单装位各换一处（`--skill cue-data-mcp` → `--skill cue-cli`），并各接一句「数据腿一律走统一入口 `cue_search`……答不出的标『未检索到』」。
+- **可替换名里仍留 `cue-omni-reader`**：本包原句两枚并列、无「按需／另一腿」提示词，按 G3 判据只换首枚、可替换名照原句保留；本包 frontmatter 键里本就无 `cue-research`，故不新增。
+- **该留的没删**：§4 那条「匿名 `mcp-catalog` 取 live 域清单与 `routing` → 带 `Authorization: Bearer` 发 `tools/list` → 不硬编码工具名与工具数」的流程**原样保留为兼容回退**；「本件不承诺该域开放，也不承诺实时性」与各腿既有形制约束一字未改；输出契约名目、`[待人工]` 边界、合规红线、机检全部照旧；两枚官方配置页 URL 一枚未动。
+- 本版不改任何能力：管线段数、机检判据、红线与快速流程全部照旧；`scripts/` 一字未动。
+- 号序与槽位：0.1.2 → 0.1.3（入口换代＝面文变更，非判定能力变更）。本包版本位两处——中英技能面 frontmatter 各一枚；`scripts/` 内旧版号命中实测 0（带引号与不带引号两种形制都核过），故前进不需改脚本。
+
 ### 0.1.2 — 2026-11-13（补两处出门闸缺件：`consumes` 显式空声明 ＋ 离线样例 runner；能力与判据零改动）
 - 触发：`new_skill_probe.py` 对本件报两格不合——`consumes 缺位＝纯孤点入口`、`无离线样例 runner`。本件只修自己这一枚。
 - ① `consumes: []`（显式空，附行内注释）。**为什么不写一条真边**：本件第 2 节取数纪律写死输入形态——**募集说明书粘贴**／**发行方案或发行公告定位**／**承销商推介材料**，三种都是用户当场交来的原文，就地读、就地拆；`inputs: bond-document` 在 `scripts/artifact-types.yaml` 属 `inputs` 家族，该族注释原文「这一族写进包面的 inputs: 键，**不参与算边**」——它是用户直供的原料，不是谁交付给本件的工件；`produces: bond-card` 属 `terminal` 家族且本件已声明 `terminal: true`，该族注释原文「**不并入图、不参与算边**」。上下游都没有可消费的工件。

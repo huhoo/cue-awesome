@@ -4,7 +4,7 @@ slug: cue-policy-impact-cn
 displayName: "政策影响链"
 summary: "把一份政策文件拆成要点逐字卡＋受影响环节候选链：每条链挂政策原句依据与锚，因果与涨跌一律待人工。"
 description: "政策要点与影响链候选：输入一份政策文件（正文、PDF 或披露页链接均可），产出五段卡——头部申报、政策要点逐字、受影响环节候选链、时间与窗口表、缺数与待人工。每条候选链必须挂政策原文里的一句依据加来源锚，只列可能牵动的环节，不写因果、不判涨跌、不点名受益主体。生效日、过渡期、申报窗逐字挂锚，未取到就点名「未检索到」。解读、受益与受损判断、执行强度预测一律挂 [待人工]。Do NOT use for: 投资建议或买卖决策、未检索到的条款编造或补全、收益与风险承诺。Triggers: 政策解读 / 影响链 / 新规牵动哪些环节 / 生效日与过渡期 / 这份文件说什么"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 inputs:
   - policy-document
@@ -16,7 +16,7 @@ metadata:
     requires:
       bins: ["python3"]
       # 「可选」只表示「不装也能按用户直供的原文出卡」，不表示「默认不用」：装上才走渠道侧取原文与附件解析
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -55,6 +55,22 @@ tags: [政策, 影响链, A股, 逐字卡, 环节候选]
 5. **缺数与待人工**：缺数逐条点名「哪一格、缺的是三要素里的哪一项」；解读、受益与受损判断、执行强度与落地节奏、对任何主体的影响大小，全部挂 `[待人工]`。
 
 ## 4. 数据通道（以 live catalog 现值为准）
+
+### 4.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的原文腿按下表执行，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条「匿名 `mcp-catalog` 取 live 域清单与 `routing` → 带 `Authorization: Bearer` 发 `tools/list`」的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发——本节下面那条「政策文件的清单与定位走数据腿，本件不承诺实时性」照旧成立
+
 - 发现先行：匿名 `GET https://cuecue.cn/api/mcp-catalog` 取 live 域清单与 `routing`，政策与监管相关域按现值取，**不硬编码工具名与工具数**；连上之后带 `Authorization: Bearer` 发 `tools/list`，以现场返回为准；
 - 原文腿：政策文件的清单与定位走数据腿（逐域 live 现值），本件不承诺实时性；
 - 解析腿：长文件与附件正文交解析通道（大纲→按节取用；计费与可用性以服务端返回为准），本件只在「依据句落在附件里」时发起，不默认全量解析；

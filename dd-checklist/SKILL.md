@@ -2,7 +2,7 @@
 name: dd-checklist
 displayName: 公开信息预尽调清单
 slug: cue-dd-checklist
-version: "0.1.36"
+version: "0.1.37"
 summary: "给一家 A 股公司拉一份公开信息风险清单：查得到的逐条带披露锚，查不到的逐类写明原因；不给投资结论，不出法律意见。"
 description: "给你一家公司 + 基准日 + 回看窗口 + 用途档位（投资/授信/并购），还你一张固定七列的风险事实表：每条都回指具体披露（公告号、函件号、裁判文书号或 URL），外加九类覆盖率对账表，写清每类查没查到、没查到是没工具还是真零条。不适合：投资意见、法律意见、批量多主体、公开面之外的深查（会标注需商用库）。适合：投前初筛、授信背景核查、并购线索起点。八道机检管形制：无锚、无日期、归属不清的条目进不了表，「无风险」「可投」类措辞出现即拦，账、流水、快照三者互相对账；但锚内容是否本站真造（整份快照或流水链重写）机器验不出，须人工抽 3 对原文——SKILL §7 把这条边界写死，本件不假装能挡。"
 tags: [尽调, 风险清单, A股, 带锚披露]
@@ -26,7 +26,7 @@ metadata:
       - name: CUE_API_KEY
         required: false
         desc: "可选凭据：缺位时本包按面文所述走用户直供与降级路径；带上才走渠道侧取证。"
-  optionalSkills: ["cue-data-mcp", "cue-omni-reader"]
+  optionalSkills: ["cue-cli", "cue-omni-reader"]
 ---
 
 # dd-checklist — 公开信息预尽调清单（AI 初稿）
@@ -213,7 +213,22 @@ python3 scripts/gen_fixtures.py              # 幂等重铺全套样（加题重
 
 ## 8. 通道依赖与降级
 
-首次开通三层本件自己写全（见本件 README 的「首次开通 Cue」那一节）：装本件用 `npx skills add huhoo/cue-awesome --skill dd-checklist`，取证腿 `cue-data-mcp`（`cue-omni-reader` 按需）由 sensedeal 集合发布；注册→`/hub/api-key` 取 key 入本地凭据→带 Bearer 按域 `routing` 实连且 `tools/list` 有返回才算「已连」，匿名 catalog 有返回只算「目录可达」。**不装不报错**。域与工具映射、发现规则、`coming_soon` 域口径见 `references/channel-map.md`。降级路径：data-mcp 不可得→用户贴披露清单（标可信级 L2（用户直供），`sources` 用 `user_supplied`+`path`）（L2 在本件＝文本由用户贴入、未经域直查核验；分档完整定义在财报点评件那一面，本件只按这一档标注不另造）；research 不发起→对应类目整类标「未检索到」并进 §5 账，**不以常识补条目**；全降级仍可用，代价是覆盖率而非准确度。配置指路：数据腿官方配置页 <https://cuecue.cn/hub#mcp>（本件的取证以数据腿为主；连不上就走上面那条降级路径，代价同句写明）；取证走解析腿时，其官方配置页 <https://cuecue.cn/hub/omni-reader>——那是按需的一腿，不配它本件照样出清单，缺的是远端正文那层的逐字与出处。
+### 8.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的取证以数据腿为主，故那一腿整条走统一入口，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条「带 Bearer 按域 `routing` 实连且 `tools/list` 有返回才算『已连』」的流程**原样保留**；域与工具映射见 `references/channel-map.md` | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发——与本节下面那条「不以常识补条目」是同一条纪律。
+
+首次开通三层本件自己写全（见本件 README 的「首次开通 Cue」那一节）：装本件用 `npx skills add huhoo/cue-awesome --skill dd-checklist`，取证腿 `cue-cli`（`cue-omni-reader` 按需）由 sensedeal 集合发布；注册→`/hub/api-key` 取 key 入本地凭据→带 Bearer 按域 `routing` 实连且 `tools/list` 有返回才算「已连」，匿名 catalog 有返回只算「目录可达」。**不装不报错**。域与工具映射、发现规则、`coming_soon` 域口径见 `references/channel-map.md`。降级路径：数据腿不可得→用户贴披露清单（标可信级 L2（用户直供），`sources` 用 `user_supplied`+`path`）（L2 在本件＝文本由用户贴入、未经域直查核验；分档完整定义在财报点评件那一面，本件只按这一档标注不另造）；research 不发起→对应类目整类标「未检索到」并进 §5 账，**不以常识补条目**；全降级仍可用，代价是覆盖率而非准确度。配置指路：数据腿官方配置页 <https://cuecue.cn/hub#mcp>（本件的取证以数据腿为主；连不上就走上面那条降级路径，代价同句写明）；取证走解析腿时，其官方配置页 <https://cuecue.cn/hub/omni-reader>——那是按需的一腿，不配它本件照样出清单，缺的是远端正文那层的逐字与出处。
 
 ## 9. 边界与拒答
 

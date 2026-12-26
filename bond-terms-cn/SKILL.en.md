@@ -4,7 +4,7 @@ slug: cue-bond-terms-cn
 displayName: "Bond Terms Card (China)"
 summary: "Eight-item verbatim card of one Chinese bond; valuation stays [待人工]."
 description: "Mainland bond card: one prospectus or issue plan into eight verbatim items, each with a quote and an anchor; missing items read 未检索到; scale and coupon stay verbatim; rating symbols need an anchor on the same line; valuation and ratings stay [待人工]. Not for advice or valuation. Triggers: bond terms"
-version: "0.1.2"
+version: "0.1.3"
 license: MIT
 consumes: []                     # Explicitly empty: this package reads the user-supplied bond prospectus / issue plan directly and consumes no upstream artifact (a declaration, not an omission)
 inputs:
@@ -15,7 +15,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -56,6 +56,22 @@ tags: [bonds, issue terms, China, verbatim card, credit enhancement]
 5. **Human-only**: valuation, yield, ratings and target prices, eligibility for subscription, default probability all stay `[待人工]`.
 
 ## 4. Data channels (live catalog values)
+
+### 4.0 Entry-point migration
+
+Cue has unified its entry point: **all structured lookups go through `cue_search`** (unified Cue MCP / the `cue search` CLI), and no new per-topic data-mcp connection is being added (official `cue-data-mcp` is now a migration-compatibility name). This skill's source leg runs as the table below says, with **no loss of capability** (already verified to cover what the per-domain path used to):
+
+| Priority | Channel | How | When |
+|---|---|---|---|
+| **Preferred** | Unified entry `cue_search` | Unified MCP (`https://mcp.cuecue.cn/api/cue/mcp`, 6 tools) or the CLI `cue search "<question>" --json`; note the returned `id` and follow up with `cue_task` / `--task <ID>` | **All structured lookups**; write the natural-language query as "entity + period + metric" |
+| Compatibility fallback | Direct per-domain MCP | The flow below — anonymous `mcp-catalog` for the live domain list and `routing`, then `tools/list` with `Authorization: Bearer` — is **kept as is** | Only when the unified entry explicitly returns "not found" and this skill needs domain-level `tools/list` control; note `channel=per-domain compat` in the ledger |
+
+**Discipline (follow every line)**:
+1. **Store the task ID on submission; resubmitting is billed again**: for `running` / `preparing`, always poll the original task.
+2. **Relay only the billing facts the service returns**: report `credits_charged` when `billing.status=settled`, "settling" when `pending`; **never infer a charge from balance changes**.
+3. **`resolved_kind` decides which result to read**: search reads `result.answer` + `result.sources`; research reads `result.report`.
+4. **Missing data is not a reason to fill in**: mark "not found" — do not switch channels and hope for a hit; the "this skill promises neither that the domain is open nor real-time access" line below still holds
+
 - Discovery first: anonymous `GET https://cuecue.cn/api/mcp-catalog`, take the live domain list and `routing`; never hard-code tool names or counts; once connected, send `tools/list` with `Authorization: Bearer` and trust the returned value;
 - Text leg: finding the prospectus and issue announcements sits on the data leg; this skill promises neither that the domain is open nor real-time access;
 - Body leg: long attachments and multi-page PDFs go through the parsing channel (outline first, section by section; billing and availability follow the server); used only when the quote lives in an attachment;

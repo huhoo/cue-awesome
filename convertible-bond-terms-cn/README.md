@@ -42,9 +42,9 @@ python3 ~/.workbuddy/skills/convertible-bond-terms-cn/scripts/check_cb_card.py .
 
 1. 注册 <https://cuecue.cn>；
 2. 在 <https://cuecue.cn/hub/api-key> 取 `CUE_API_KEY` 存入本地凭据——**不要贴进聊天**，agent 不经手密钥；
-3. 装这两枚：`cue-data-mcp` 走原文取数腿，`cue-omni-reader` 走附件解析腿。一条命令两种写法：
+3. 装这两枚：`cue-cli` 走原文取数腿（数据快查的统一入口 `cue_search`），`cue-omni-reader` 走附件解析腿。一条命令两种写法：数据腿一律走统一入口 `cue_search`（官方已把 `cue-data-mcp` 降为迁移兼容名）；统一入口答不出的标「未检索到」，不换通道碰运气重发。
    - 整套：`npx skills add sensedeal/cue-skills`（它会列出该集合公开的各枚 skill，按提示挑要装的）；
-   - 单装：`npx skills add sensedeal/cue-skills --skill cue-data-mcp`（把末尾那枚名字换成 `cue-omni-reader` 就只装那一枚）。
+   - 单装：`npx skills add sensedeal/cue-skills --skill cue-cli`（把末尾那枚名字换成 `cue-omni-reader` 就只装那一枚）。
 
 配置指路同样只给指针、不复述开通步骤：找原文走数据腿，官方配置页 <https://cuecue.cn/hub#mcp>；长附件与 PDF 走解析腿，官方配置页 <https://cuecue.cn/hub/omni-reader>；取 key 走 <https://cuecue.cn/hub/api-key>。
 

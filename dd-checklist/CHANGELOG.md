@@ -1,5 +1,14 @@
 # 更新日志
 
+### 0.1.37 — 2026-12-26（Cue 入口换代：取证腿首选统一 `cue_search`，`cue-data-mcp` 降为兼容回退；能力与判据零改动）
+- 改因：Cue 官方统一了接入面——结构化取数一律走统一入口 `cue_search`（统一 Cue MCP / `cue search` CLI），官方 `cue-data-mcp` 已自陈为迁移兼容名（其技能面原文：This compatibility name helps existing users migrate. Use the `cue-cli` Skill for new integrations）。本包此前把数据腿写成 `cue-data-mcp`，读者照面文装到的是一枚已降级的名字。
+- 改法（逐处看原文再改，不做批量替换）：①技能面 frontmatter `optionalSkills` 去掉 `cue-data-mcp`、加 `cue-cli`（保留 `cue-omni-reader`；**本包键名是 `optionalSkills` 不是 `recommendedSkills`，按 G2 键名照旧、不改键**）；②技能面 §8 通道依赖与降级节首插「### 8.0 入口换代」，写首选（统一入口 `cue_search`）与兼容回退（分域直连）两档＋四条纪律；③**§8 那段散文里的两处也换代**——「取证腿 `cue-data-mcp`（`cue-omni-reader` 按需）」改成 `cue-cli`，以及降级路径那句「data-mcp 不可得→用户贴披露清单」改成「数据腿不可得→」（同一处换代，不留半截旧名）；④双语说明面「取证腿装 …」那句的列举位与单装位各换一处，并各接一句「数据腿一律走统一入口 `cue_search`……答不出的标『未检索到』」。
+- **可替换名里仍留 `cue-omni-reader`**：本包原句写「取证腿装 X（`cue-omni-reader` **按需**）」——有「按需」提示词，主次是「数据腿为主、omni 按需」，故只换占首枚的数据腿，按需那枚照原句保留。
+- **本包无英文技能面**，故只改中文技能面＋双语说明面。
+- **该留的没删**：§8 那条「带 Bearer 按域 `routing` 实连且 `tools/list` 有返回才算『已连』、匿名 catalog 有返回只算『目录可达』」的判据**原样保留**；「域与工具映射、发现规则、`coming_soon` 域口径见 `references/channel-map.md`」那句指路不动；「**不装不报错**」与「research 不发起→对应类目整类标『未检索到』并进 §5 账，**不以常识补条目**」照旧；可信级 L2 那整段分档定义一字未改；固定七列表形制、五段管线＋门禁、四件交付面、`check_dd.py` 码集全部未动；两枚官方配置页 URL 一枚未动。
+- 本版不改任何能力：七列风险事实表、九类覆盖率对账、五段管线与门禁、机检码集全部照旧；`scripts/` 一字未动。
+- 号序与槽位：0.1.36 → 0.1.37（入口换代＝面文变更，非判定能力变更）。本包版本位一处——技能面 frontmatter 那枚；`scripts/` 内旧版号命中实测 0。
+
 ### 0.1.36 — 2026-11-13（补出门闸缺件：`consumes` 显式空声明；能力与判据零改动，runner 与夹具一字未动）
 - 触发：`new_skill_probe.py` 对本件报 1 格不合——`consumes 缺位＝纯孤点入口`。runner 那一格本来就绿（`scripts/fixtures/run_fixtures.sh` 在场、`controls: 37 ok / 0 fail / 37 total`），本版不碰它，也不碰任何夹具与 `check_dd.py`。
 - `consumes: []`（显式空，附行内注释）。**这一枚的判法与 `cn-earnings-note` 0.3.47 不同，别把结论当通例**：那一枚是面文第 33 行自写「本 skill 自足运行，不依赖仓内其他 skill 在场」；**本件面文里没有这句话**（全文搜「自足／不依赖／独立运行」零命中）。所以本件的空不是靠自述撑的，是靠下面三条读面查出来的：

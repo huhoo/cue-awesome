@@ -38,9 +38,9 @@ Two evidence legs are optional: **source text** (finding the prospectus and anno
 
 1. Register at <https://cuecue.cn>;
 2. Take `CUE_API_KEY` at <https://cuecue.cn/hub/api-key> and store it in local credentials - **never paste it into a chat**; the agent never handles the key;
-3. Install: `cue-data-mcp` for the source leg, `cue-omni-reader` for the parsing leg. One command, two forms:
+3. Install: `cue-cli` for the source leg (the unified entry for data lookup is `cue_search`), `cue-omni-reader` for the parsing leg. One command, two forms: The data leg always goes through the unified `cue_search` entry (official `cue-data-mcp` is now a migration-compatibility name); when the unified entry cannot answer, mark "not found" instead of switching channels and hoping for a hit.
    - whole set: `npx skills add sensedeal/cue-skills`;
-   - single: `npx skills add sensedeal/cue-skills --skill cue-data-mcp` (swap the trailing name for `cue-omni-reader` to install only that one).
+   - single: `npx skills add sensedeal/cue-skills --skill cue-cli` (swap the trailing name for `cue-omni-reader` to install only that one).
 
 Configuration pages are pointed at, not restated: data leg <https://cuecue.cn/hub#mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
 

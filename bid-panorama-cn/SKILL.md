@@ -4,7 +4,7 @@ slug: cue-bid-panorama-cn
 displayName: "招投标披露全景"
 summary: "把一单招投标披露拆成八项逐字卡：项目、招标人、开标、评标、中标候选人金额、公示、履约、异议各挂原句与锚。"
 description: "招投标披露全景卡：输入一单工程的招标公告或中标公示，产出八项逐字卡——项目名称与编号、招标人与代理机构、开标时间与方式、评标标准与方法、中标候选人及金额、中标公示与日期、合同履约与期限、异议与质疑渠道。每项挂原句＋锚，缺的点名「未检索到」；中标金额必须带数字原值，「详见公告」不算。中标概率、是否利好、收入影响一律 [待人工]，不出投标建议、不接代客投标。Do NOT use for: 投标决策与中标预测、代客投标、未检索到的条款编造或补全、收益与风险承诺。Triggers: 中标结果 / 开标时间 / 评标办法；bid disclosure card"
-version: "0.1.3"
+version: "0.1.4"
 license: MIT
 consumes: []                     # 显式空：本包直接读用户给的招标公告／中标公示原文（粘贴、披露页定位或转手摘要），不消费任何上游工件（不是漏写）
 inputs:
@@ -17,7 +17,7 @@ metadata:
     requires:
       bins: ["python3"]
       # 「可选」只表示「不装也能按你直供的披露出卡」，不表示「默认不用」：装上才走渠道侧找官方披露与附件正文解析
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -56,6 +56,22 @@ tags: [招投标, 中标公示, 境内, 逐字卡, 披露环节]
 5. **待人工**：中标概率、对项目方收入影响、是否值得投标、评级与目标价、异议是否成立，全部挂 `[待人工]`。
 
 ## 4. 数据通道（以 live catalog 现值为准）
+
+### 4.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的原文腿按下表执行，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条「匿名 `mcp-catalog` 取 live 域清单与 `routing` → 带 `Authorization: Bearer` 发 `tools/list`」的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发——本节下面那条「本件不承诺该域开放，也不承诺实时性」照旧成立
+
 - 发现先行：匿名 `GET https://cuecue.cn/api/mcp-catalog` 取 live 域清单与 `routing`，公告与披露相关域按现值取，**不硬编码工具名与工具数**；本件**不把招投标专用接口当承诺**——需求挖掘账里这一簇虽在场，接口核未证，域没开就只走用户直供与解析腿；
 - 原文腿：找**官方公告与公示原文**那一路在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：长附件（清单表格、多页评标结果）交解析通道（大纲→按节取用；计费与可用性以服务端返回为准），本件只在原句落在附件里时发起；

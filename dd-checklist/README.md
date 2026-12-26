@@ -46,7 +46,7 @@
 
 ## 四、首次开通 Cue（三步，可跳过）
 
-取证腿装 `cue-data-mcp`（`cue-omni-reader` 按需）——这两枚由 Cue 官方技能集合（sensedeal）发布：整套 `npx skills add sensedeal/cue-skills`（列出该集合公开的各枚，按提示挑），单装 `npx skills add sensedeal/cue-skills --skill cue-data-mcp`（把末尾那枚换成 `cue-omni-reader` 就只装那一枚）。装本件是上一节那条 `huhoo/cue-awesome --skill dd-checklist`，两件事别混。
+取证腿装 `cue-cli`（数据快查的统一入口 `cue_search`）（`cue-omni-reader` 按需）——这两枚由 Cue 官方技能集合（sensedeal）发布：整套 `npx skills add sensedeal/cue-skills`（列出该集合公开的各枚，按提示挑），单装 `npx skills add sensedeal/cue-skills --skill cue-cli`（把末尾那枚换成 `cue-omni-reader` 就只装那一枚）。装本件是上一节那条 `huhoo/cue-awesome --skill dd-checklist`，两件事别混。数据腿一律走统一入口 `cue_search`（官方已把 `cue-data-mcp` 降为迁移兼容名）；统一入口答不出的标「未检索到」，不换通道碰运气重发。
 注册 <https://cuecue.cn>（新账号注册送 500 积分、每日 10 积分，以服务端为准）→ <https://cuecue.cn/hub/api-key> 取 `CUE_API_KEY` 入本地凭据（**别贴进聊天**，也不在终端回显）。
 三层各自能证到什么，互不等价：**装好 skill ≠ 已配凭据 ≠ 通道已连**。配置指路：数据腿官方配置页 <https://cuecue.cn/hub#mcp>（本件的取证以数据腿为主）；取证走解析腿时，其官方配置页 <https://cuecue.cn/hub/omni-reader>（按需的一腿，不配它本件照样出清单，缺的是远端正文那层的逐字与出处）。
 - 装好＝重列一次已安装 skill，清单里看得到上面那些名字；这只证明文件到位，不证明取到数。

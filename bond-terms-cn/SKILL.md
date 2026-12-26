@@ -4,7 +4,7 @@ slug: cue-bond-terms-cn
 displayName: "债券条款卡"
 summary: "把一份境内债券发行文件拆成八项逐字卡：规模、利率、增信、赎回回售、违约各挂原句和锚，估值与评级一律待人工。"
 description: "境内债券条款卡：输入一份债券募集说明书或发行方案，产出八项逐字速读——发行人与债项名称、发行规模与期限、票面利率与付息方式、发行价格与计息方式、担保与增信安排、赎回与回售条款、信息披露与受托管理、违约与交叉违约。每项挂原句＋锚，缺项点名「未检索到」；规模与利率逐字，推定语不算值；评级符号必须同句带锚。债项估值、收益率测算、评级与目标价一律 [待人工]。Do NOT use for: 投资建议与买卖决策、估值与收益率测算、代客认购、收益与风险承诺。Triggers: 这只债的条款 / 票面利率多少 / 什么时候回售；bond terms card"
-version: "0.1.2"
+version: "0.1.3"
 license: MIT
 consumes: []                     # 显式空：本包直接读用户给的债券募集说明书／发行方案原文，不消费任何上游工件（不是漏写）
 inputs:
@@ -17,7 +17,7 @@ metadata:
     requires:
       bins: ["python3"]
       # 「可选」只表示「不装也能按你直供的文件出卡」，不表示「默认不用」：装上才走渠道侧找官方原文与附件正文解析
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -58,6 +58,22 @@ tags: [债券, 发行条款, 境内, 逐字卡, 增信]
 5. **待人工**：债项估值、收益率测算、评级与目标价、是否值得认购、违约概率，全部挂 `[待人工]`。
 
 ## 4. 数据通道（以 live catalog 现值为准）
+
+### 4.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的原文腿按下表执行，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条「匿名 `mcp-catalog` 取 live 域清单与 `routing` → 带 `Authorization: Bearer` 发 `tools/list`」的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发——本节下面那条「本件不承诺该域开放，也不承诺实时性」照旧成立
+
 - 发现先行：匿名 `GET https://cuecue.cn/api/mcp-catalog` 取 live 域清单与 `routing`，债券与披露相关域按现值取，**不硬编码工具名与工具数**；连上之后带 `Authorization: Bearer` 发 `tools/list`，以现场返回为准；
 - 原文腿：找**募集说明书与发行公告原文**那一路在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：长附件与多页 PDF 交解析通道（大纲→按节取用；计费与可用性以服务端返回为准），本件只在原句落在附件里时发起，不默认全量解析；
