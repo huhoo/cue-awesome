@@ -4,7 +4,7 @@ slug: cue-event-brief-cn
 displayName: "公告事件速读卡·关键数逐字带出处"
 summary: "把一份A股临时公告变成五段可核对速读卡：逐字关键数带出处、影响链候选、同类对照、待核清单；评级目标价一律[待人工]。"
 description: "A股公告事件速读卡：把一份临时公告（回购/增减持/业绩预告/重大合同/处罚问询等）变成可核对的五段卡——逐字关键数+出处、影响链候选、同类对照、待核清单。评级与目标价一律[待人工]，不预测走势。适合「刚出了公告先看什么」「这份公告讲什么」。Do NOT use for: 投资建议或买卖决策、未检索到的数据编造、收益承诺。Triggers: 公告速读 / 公告解读 / 这份公告 / 回购公告 / 增减持 / 业绩预告 / 处罚 / 问询函 / 刚出公告； announcement triage / A-share filing quick-read"
-version: "0.2.25"
+version: "0.2.26"
 license: MIT
 inputs:
   - announcement-doc
@@ -50,6 +50,24 @@ tags: [投研, 公告, 事件驱动, 财报, A股]
 5. **待核清单**：需要人看的条款原文行号、需补的数据点、`[待人工]` 汇总（评级/目标价/持续影响判断全在此节挂账）。
 
 ## 4. 数据通道（以 live catalog 现值为准）
+
+### 4.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件三条腿里，**只有域取数那一条走数据腿**，它整条改走统一入口，**能力不减**（已实测覆盖原分域直查那一路的能力）；另两条腿不经数据腿、本节的换代不影响它们：
+
+| 本件的腿 | 走哪条通道 | 换代后怎么走 |
+|---|---|---|
+| 公告/监管域取数 | 数据腿 | **首选统一入口 `cue_search`**：统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 |
+| 同上（兼容回退） | 分域 MCP 直连 | 本节下面那条「匿名 `mcp-catalog` 取 live 域清单 → 公告/监管相关域按现值 routing」的流程**原样保留**；仅当统一入口明确返回「未检索到」且需要域内 `tools/list` 级精细控制时才走，须在台账标注 `通道=分域兼容` |
+| 深研补腿（research） | 独立入口 | 不经数据腿，**本节不动它**；发起前报「3–15 分钟＋消耗」等确认那条照旧 |
+| 解析腿（omni） | 解析通道 | 不经数据腿，**本节不动它**；大纲→按节取用那条照旧 |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发——本节下面那条「通道未覆盖的字段只从公告原文取，取不到进待核清单，不编」照旧。
+
 - 发现先行：匿名 `GET https://cuecue.cn/api/mcp-catalog` 取 live 域清单，公告/监管相关域按现值 routing，**禁硬编码工具名与工具数**；
 - 深研补腿：research 通道跑同类对照与背景检索（发起前报「3–15 分钟+消耗 credits」等确认，同套件纪律；「好的/嗯」式单字应答不构成确认）；
 - 解析腿：附件/长文公告交 omni 通道（大纲→按节取用；计费与可用性以服务端返回为准）； 本节三条腿的官方配置页只给指针、不复述开通步骤：域取数在数据腿上 <https://cuecue.cn/hub#mcp>；深研那枚 `cue-research` 是独立入口（自带运行脚本）；它的凭据同那把 key，取 key 走 <https://cuecue.cn/hub/api-key>；上面那条解析腿 <https://cuecue.cn/hub/omni-reader>。

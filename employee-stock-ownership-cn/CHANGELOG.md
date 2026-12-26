@@ -1,5 +1,13 @@
 # 更新日志
 
+### 0.1.2 — 2026-12-26（Cue 入口换代：原文腿首选统一 `cue_search`，`cue-data-mcp` 降为兼容回退；能力与判据零改动）
+- 改因：Cue 官方统一了接入面——结构化取数一律走统一入口 `cue_search`（统一 Cue MCP / `cue search` CLI），官方 `cue-data-mcp` 已自陈为迁移兼容名（其技能面原文：This compatibility name helps existing users migrate. Use the `cue-cli` Skill for new integrations）。本包此前把数据腿写成 `cue-data-mcp`，读者照面文装到的是一枚已降级的名字。
+- 改法（逐处看原文再改，不做批量替换）：①中英技能面 `recommendedSkills` 各去掉 `cue-data-mcp`、加 `cue-cli`（**键里只有两枚，换完仍是两枚**，键名不动）；②技能面 §4 数据通道节首插「### 4.0 入口换代」（英文面同位「### 4.0 Entry-point migration」），写首选（统一入口 `cue_search`）与兼容回退（分域直连）两档＋四条纪律（受理即存 ID 不重发、计费只转述服务端返回、`resolved_kind` 决定读哪个结果、缺数不补数）；③双语说明面「装这两枚」那句的原文腿位与单装位各换一处（`--skill cue-data-mcp` → `--skill cue-cli`），并各接一句「数据腿一律走统一入口 `cue_search`……答不出的标『未检索到』」。
+- **可替换名里仍留 `cue-omni-reader`**：本包原句两枚并列、无「按需／另一腿」提示词，按 G3 判据只换首枚、可替换名照原句保留；本包 frontmatter 键里本就无 `cue-research`，故不新增。
+- **该留的没删**：§4 那条「匿名 `mcp-catalog` 取 live 域清单与 `routing` → 带 `Authorization: Bearer` 发 `tools/list` → 不硬编码工具名与工具数」的流程**原样保留为兼容回退**；「本件不承诺该域开放，也不承诺实时性」与各腿既有形制约束一字未改；输出契约名目、`[待人工]` 边界、合规红线、机检全部照旧；两枚官方配置页 URL 一枚未动。
+- 本版不改任何能力：管线段数、机检判据、红线与快速流程全部照旧；`scripts/` 一字未动。
+- 号序与槽位：0.1.1 → 0.1.2（入口换代＝面文变更，非判定能力变更）。本包版本位两处——中英技能面 frontmatter 各一枚；`scripts/` 内旧版号命中实测 0（带引号与不带引号两种形制都核过），故前进不需改脚本。
+
 ### 0.1.1 — 2026-11-09（修一处影响全站的渠道曝光缺陷：envVars 里的 description 撞了顶层 description）
 - 缺陷与它的证据：skillhub 的 frontmatter 解析器是逐行 `key: value`（只认行首键名、不认缩进层级）。本包 `metadata.openclaw.envVars[].description`（缩进八格的凭据说明）被当成顶层 `description` 并**后写覆盖先写**，于是平台上本包的 `description_zh` 变成「可选凭据：缺位时本件按面文所述走用户直供与降级路径……」——一句与业务无关的话。搜索相关度正是靠这个字段，实测本包在真实用户会搜的短词上排到 15 位之外（全名可排第 1）。
 - 修法：把嵌套那枚键改名 `desc:`（语义不变、仍给人读），**业务描述一个字未动**；同批 43 枚件同形修正。探针加一格判据，按渠道自己的解析器判，不再回退。

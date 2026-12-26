@@ -4,7 +4,7 @@ slug: cue-employee-stock-ownership-cn
 displayName: "Employee Stock Ownership Terms Card"
 summary: "Eight verbatim cards from one A-share ESOP draft, each with quote and anchor."
 description: "A-share employee stock ownership card: one ESOP draft into eight verbatim items with quote and anchor; gaps read 未检索到; transfer price and share count each need their own figure, not a trading average or par value; tax registered, never judged; participation value stays [待人工]. Triggers: 员工持股条款"
-version: "0.1.1"
+version: "0.1.2"
 license: MIT
 consumes: []                     # explicit empty: this package reads the draft you hand it and consumes no upstream artifact (not an omission)
 inputs:
@@ -17,7 +17,7 @@ metadata:
     requires:
       bins: ["python3"]
       # "optional" means the card still works on text you paste; installed is what enables channel-side retrieval and attachment parsing
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -66,6 +66,22 @@ tags: [员工持股, 条款, A股, 逐字卡, 持有人]
 5. **Human review**: whether the plan is worth joining, whether the transfer price is fair, whether the performance targets are reachable, whether vesting will happen, how individual income tax and deferred taxation apply, and the effect on earnings and share price - all `[待人工]`.
 
 ## 4. Data channel (live catalog values)
+
+### 4.0 Entry-point migration
+
+Cue has unified its entry point: **all structured lookups go through `cue_search`** (unified Cue MCP / the `cue search` CLI), and no new per-topic data-mcp connection is being added (official `cue-data-mcp` is now a migration-compatibility name). This skill's source-text leg runs as the table below says, with **no loss of capability** (already verified to cover what the per-domain path used to):
+
+| Priority | Channel | How | When |
+|---|---|---|---|
+| **Preferred** | Unified entry `cue_search` | Unified MCP (`https://mcp.cuecue.cn/api/cue/mcp`, 6 tools) or the CLI `cue search "<question>" --json`; note the returned `id` and follow up with `cue_task` / `--task <ID>` | **All structured lookups**; write the natural-language query as "entity + period + metric" |
+| Compatibility fallback | Direct per-domain MCP | The flow below — anonymous `mcp-catalog` for the live domain list and `routing`, then `tools/list` with `Authorization: Bearer` — is **kept as is** | Only when the unified entry explicitly returns "not found" and this skill needs domain-level `tools/list` control; note `channel=per-domain compat` in the ledger |
+
+**Discipline (follow every line)**:
+1. **Store the task ID on submission; resubmitting is billed again**: for `running` / `preparing`, always poll the original task.
+2. **Relay only the billing facts the service returns**: report `credits_charged` when `billing.status=settled`, "settling" when `pending`; **never infer a charge from balance changes**.
+3. **`resolved_kind` decides which result to read**: search reads `result.answer` + `result.sources`; research reads `result.report`.
+4. **Missing data is not a reason to fill in**: mark "not found" — do not switch channels and hope for a hit; the limits stated in the bullets below still hold.
+
 - Discovery first: anonymous `GET https://cuecue.cn/api/mcp-catalog` for the live domain list and `routing`; take ESOP and disclosure domains at their current values, **never hard-coding tool names or counts**. Once connected, send `tools/list` with `Authorization: Bearer` and take the live response as authoritative.
 - Source leg: finding **ESOP drafts, implementation announcements and holders' meeting resolutions** sits on the data leg; this package promises neither that the domain is open nor any real-time behaviour.
 - Body leg: long attachments and multi-page PDFs (full draft, legal opinion, independent financial adviser report, holders' meeting resolution) go to the parsing channel (outline first, then section by section; billing and availability follow the server response). This package invokes it only when the quote lives in an attachment, never parsing everything by default.
