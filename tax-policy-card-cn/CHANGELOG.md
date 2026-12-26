@@ -1,5 +1,12 @@
 # 更新日志
 
+### 0.1.1 — 2026-12-26（Cue 入口换代：数据腿首选统一 `cue_search`，`cue-data-mcp` 降为兼容回退；能力与判据零改动）
+- 改因：Cue 官方统一了接入面——结构化取数一律走统一入口 `cue_search`（统一 Cue MCP / `cue search` CLI），官方 `cue-data-mcp` 已自陈为迁移兼容名（其技能面原文：This compatibility name helps existing users migrate. Use the `cue-cli` Skill for new integrations）。本包双语技能面的 `recommendedSkills` 与双语说明面的装法句都把数据腿写成 `cue-data-mcp`，读者照面文装到的是一枚已降级的名字。
+- 改法（逐处看原文再改，不做批量替换）：①双语 frontmatter `recommendedSkills` 各去掉 `cue-data-mcp`、加 `cue-cli`（**键里只有 data-mcp＋omni 两枚，故换完仍是两枚，不新增本包没提过的枚**）；②双语技能面 §4 数据通道节首各插「### 4.0 入口换代」／「### 4.0 Entry-point migration」，写首选与兼容回退两档＋四条纪律；③双语说明面「装这两枚」那句的列举位与单装位各换一处（`--skill cue-data-mcp` → `--skill cue-cli`）。
+- **该留的没删**：§4 那条「匿名 `mcp-catalog` 取 live 域清单与 `routing` → 带 `Authorization: Bearer` 发 `tools/list` → 不硬编码工具名与工具数」的流程**原样保留为兼容回退**；「本件不承诺该域开放，也不承诺实时性」与「不默认全量解析」两条限度不动；八项名目与 `[待人工]` 边界不动；两枚官方配置页 URL 一枚未动。
+- 本版不改任何能力：八项逐字卡、`check_tax.py` 四道机检、红线与快速流程全部照旧。
+- 号序与槽位：0.1.0 → 0.1.1（入口换代＝面文变更，非判定能力变更）。本包版本位两处——中英技能面 frontmatter 各一枚，已同批前进；`scripts/` 一字未动（实测 `scripts/` 内旧号命中 0）。
+
 ### 0.1.0 — 2026-11-03（本枚首次建包：境内税务文件的八项逐字卡，两条取证腿、五道机检与中英双技能面随包）
 - 选题来路与它的弱处（写在顶条不藏）：税务这一域在既有套件里没有对应件，这一枚补的是**新域占位**；本件不以任何名次、下载量或转化为承诺，首版能力只到「一份税务文件读成八项逐字卡」。
 - 与其它几件的分工：本件只管**一份税务文件的口径**读成什么样。政策影响链在 `policy-impact-cn`（那件管一项政策挂在哪些链上），发行与定增条款在 `placement-terms-cn`，公司公告清单在 `announcement-daily-cn`——三面分工在 `SKILL.md`「是什么／不是什么」那一表与 `README.md` 导语各写一句，不重叠也不互指空位。

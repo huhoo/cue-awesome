@@ -42,9 +42,9 @@ python3 ~/.workbuddy/skills/roadshow-minutes-cn/scripts/check_minutes.py ./我�
 
 1. 注册 <https://cuecue.cn>；
 2. 在 <https://cuecue.cn/hub/api-key> 取 `CUE_API_KEY` 存入本地凭据——**不要贴进聊天**，agent 不经手密钥；
-3. 装这两枚：`cue-omni-reader` 走正文解析腿，`cue-data-mcp` 走官方对照腿。一条命令两种写法：
+3. 装这两枚：`cue-omni-reader` 走正文解析腿，`cue-cli` 走官方对照腿（数据快查的统一入口 `cue_search`）。一条命令两种写法：
    - 整套：`npx skills add sensedeal/cue-skills`（它会列出该集合公开的各枚 skill，按提示挑要装的）；
-   - 单装：`npx skills add sensedeal/cue-skills --skill cue-omni-reader`（把末尾那枚名字换成 `cue-data-mcp` 就只装那一枚）。
+   - 单装：`npx skills add sensedeal/cue-skills --skill cue-omni-reader`（把末尾那枚名字换成 `cue-cli` 就只装那一枚）。
 
 配置指路同样只给指针、不复述开通步骤：正文与附件走解析腿，官方配置页 <https://cuecue.cn/hub/omni-reader>；找官方记录表走数据腿，官方配置页 <https://cuecue.cn/hub#mcp>；取 key 走 <https://cuecue.cn/hub/api-key>。
 

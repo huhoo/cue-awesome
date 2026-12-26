@@ -4,7 +4,7 @@ slug: cue-roadshow-minutes-cn
 displayName: "路演纪要"
 summary: "把一份路演或调研纪要拆成八项逐字速读卡：每项挂原句、锚与口头表述标注，评级目标价一律待人工。"
 description: "路演／调研纪要速读：输入一份投资者关系活动记录表、路演或调研纪要，产出八项逐字卡——公司方出席与职务、参与机构与人数、经营口径表述、产能与订单表述、价格与成本表述、分红回购与激励表述、风险提示原句、场合与日期声明。每项挂原句＋锚，含数字的那项另带「口头表述，未经披露文件核对」标注；缺的那项点名「未检索到」，不许省行。评级、目标价、涨跌挂 [待人工]。Do NOT use for: 投资建议或买卖决策、未检索到的内容编造或补写、把口头表述当披露事实转述、收益与风险承诺。Triggers: 路演纪要 / 调研纪要 / 机构问了什么 / 管理层怎么答；roadshow minutes card"
-version: "0.1.1"
+version: "0.1.2"
 license: MIT
 inputs:
   - roadshow-minutes
@@ -16,7 +16,7 @@ metadata:
     requires:
       bins: ["python3"]
       # 「可选」只表示「不装也能按用户直供的纪要出卡」，不表示「默认不用」：装上才走渠道侧找官方记录表与附件正文解析
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -55,6 +55,22 @@ tags: [路演, 调研纪要, A股, 逐字卡, 口头表述]
 5. **待人工**：这些口头表述与披露文件的差异、传闻性数字的可信度、任何"这意味着利好还是利空"的判断，全部挂 `[待人工]`。
 
 ## 4. 数据通道（以 live catalog 现值为准）
+
+### 4.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的对照腿按下表执行，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条「匿名 `mcp-catalog` 发现 live 域 → 带 `Authorization: Bearer` 发 `tools/list`」的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发——本节下面那条「本件不承诺该域开放」照旧成立。
+
 - 发现先行：匿名 `GET https://cuecue.cn/api/mcp-catalog` 取 live 域清单与 `routing`，投资者关系与披露相关域按现值取，**不硬编码工具名与工具数**；连上之后带 `Authorization: Bearer` 发 `tools/list`，以现场返回为准；
 - 对照腿：要找**官方投资者关系活动记录表**来对照转手纪要，那一路在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：纪要正文与附件（长转写件、多页 PDF）交解析通道（大纲→按节取用；计费与可用性以服务端返回为准），本件只在「原句在附件里」时发起，不默认全量解析；

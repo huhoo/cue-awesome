@@ -2,7 +2,7 @@
 name: catalyst-calendar
 displayName: 日历·催化剂
 slug: cue-catalyst-calendar
-version: "0.1.33"
+version: "0.1.34"
 summary: "你持仓清单未来三个月有哪些确定日子要盯：业绩披露、解禁、股东大会——入表只认已披露含明确日期或法定可推导两种，不猜不判涨跌。"
 description: "给你持仓列表 + 时间窗，产出按日期排的盯盘日历：每条事件的日期要么已有披露在场且含明确 YYYY-MM-DD，要么 statute 原文推导且适用条件在锚内可判；未披露的推测事件、任何日期算术都进不了表。机检对评级词与褒贬零容忍（词族以机检现值为准，本文所举为常见例）。适合：财报季前置、组合盯盘节奏、投研会材料。不适合：涨跌与择时建议、事件影响判断（本件只陈述不判断，也没有留白判断位）。豁免只有两条口径：类型列整列不扫、官方披露词组按词形豁免。 Do NOT use for: trade timing, impact calls, rumour-sourced events."
 tags: [投研]
@@ -22,7 +22,7 @@ metadata:
       - name: CUE_API_KEY
         required: false
         desc: "可选凭据：缺位时本包按面文所述走用户直供与降级路径；带上才走渠道侧取证。"
-  optionalSkills: ["cue-data-mcp", "cue-research", "cue-omni-reader"]
+  optionalSkills: ["cue-cli", "cue-research", "cue-omni-reader"]
 ---
 
 # catalyst-calendar — 日历·催化剂（AI 初稿）
@@ -83,7 +83,22 @@ calendar-<日期>-<n>主体/
 
 ## 5. 通道依赖与降级
 
-首次开通三层本件自己写全（见本件 README 的「首次开通 Cue」那一节）：装本件用 `npx skills add huhoo/cue-awesome --skill catalyst-calendar`，取证腿三枚 `cue-data-mcp` / `cue-research` / `cue-omni-reader` 由 sensedeal 集合发布（整套 `npx skills add sensedeal/cue-skills`，单装 `--skill cue-data-mcp` 换末尾那枚名字）；注册→`/hub/api-key` 取 key 入本地凭据→带 Bearer 按域 `routing` 实连且 `tools/list` 有返回才算「已连」，匿名 catalog 有返回只算「目录可达」。**不装不报错**。降级路径：data-mcp 不可得→用户贴公告清单（标可信级 L2，即用户直供）；降级取数（用户直供清单等）同样落 `evidence/` 并标来源级别，不留无痕通道。research 不发起→解禁/减持类整类标「未检索到」，**不以常识补日**。全降级仍可用，代价是日历覆盖度。配置指路：数据腿官方配置页 <https://cuecue.cn/hub#mcp>（本件的取证以数据腿为主；连不上就走上一句那条降级路径，代价照旧写在同一处）；取证走解析腿时，其官方配置页 <https://cuecue.cn/hub/omni-reader>——那是按需的一腿，不配它本件照样出日历，缺的是远端正文那层的逐字与页码。
+### 5.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的取证腿按下表执行，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条「带 Bearer 按域 `routing` 实连且 `tools/list` 有返回」的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发——与本节下面那条「不以常识补日」同一条纪律。
+
+首次开通三层本件自己写全（见本件 README 的「首次开通 Cue」那一节）：装本件用 `npx skills add huhoo/cue-awesome --skill catalyst-calendar`，取证腿三枚 `cue-cli` / `cue-research` / `cue-omni-reader` 由 sensedeal 集合发布（整套 `npx skills add sensedeal/cue-skills`，单装 `--skill cue-cli` 换末尾那枚名字）；注册→`/hub/api-key` 取 key 入本地凭据→带 Bearer 按域 `routing` 实连且 `tools/list` 有返回才算「已连」，匿名 catalog 有返回只算「目录可达」。**不装不报错**。降级路径：数据腿不可得→用户贴公告清单（标可信级 L2，即用户直供）；降级取数（用户直供清单等）同样落 `evidence/` 并标来源级别，不留无痕通道。research 不发起→解禁/减持类整类标「未检索到」，**不以常识补日**。全降级仍可用，代价是日历覆盖度。配置指路：数据腿官方配置页 <https://cuecue.cn/hub#mcp>（本件的取证以数据腿为主；连不上就走上一句那条降级路径，代价照旧写在同一处）；取证走解析腿时，其官方配置页 <https://cuecue.cn/hub/omni-reader>——那是按需的一腿，不配它本件照样出日历，缺的是远端正文那层的逐字与页码。
 
 ## 6. 边界与拒答
 

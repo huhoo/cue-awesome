@@ -4,7 +4,7 @@ slug: cue-tax-policy-card-cn
 displayName: "税务口径卡"
 summary: "把一份境内税务文件拆成八项逐字卡：文号、税种、税率、计税依据与日期期限各挂原句和锚，测算一律待人工。"
 description: "境内税务口径卡：输入一份税务文件（公告、通知或地方口径），产出八项逐字速读——发文机关与文号、税种与适用主体、税率或征收率、计税依据与扣除口径、施行日期与废止替代、申报期限与办理路径、过渡安排与例外、优惠条件与留存资料。每项挂原句＋锚，缺项点名「未检索到」；税率与日期逐字，推定语不算值。能省多少税、税负变化、适用判断与申报代办一律 [待人工]。Do NOT use for: 税务筹划与避税方案、申报代办、条款编造或补全、收益与风险承诺。Triggers: 这个政策怎么规定 / 税率是多少 / 什么时候施行 / 加计扣除；tax policy card"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 inputs:
   - tax-document
@@ -16,7 +16,7 @@ metadata:
     requires:
       bins: ["python3"]
       # 「可选」只表示「不装也能按你直供的原文出卡」，不表示「默认不用」：装上才走渠道侧找官方原文与附件正文解析
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -55,6 +55,22 @@ tags: [税务, 税收政策, 境内, 逐字卡, 口径]
 5. **待人工**：能省多少税、税负变化、是否适用、申报操作与代办、以及涉上市公司的评级目标价，全部挂 `[待人工]`。
 
 ## 4. 数据通道（以 live catalog 现值为准）
+
+### 4.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的数据腿按下表执行，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条「匿名 `mcp-catalog` 发现 live 域 → 带 `Authorization: Bearer` 发 `tools/list`」的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发——本节下面那条「本件不承诺该域开放」照旧成立。
+
 - 发现先行：匿名 `GET https://cuecue.cn/api/mcp-catalog` 取 live 域清单与 `routing`，税务与财政相关域按现值取，**不硬编码工具名与工具数**；连上之后带 `Authorization: Bearer` 发 `tools/list`，以现场返回为准；
 - 原文腿：找**官方原文与文号**那一路在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：长附件与多页 PDF 交解析通道（大纲→按节取用；计费与可用性以服务端返回为准），本件只在原句落在附件里时发起，不默认全量解析；
