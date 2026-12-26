@@ -95,9 +95,9 @@ This package has two evidence legs: structured-disclosure retrieval (data-mcp) +
 
 1. Register at <https://cuecue.cn> (new accounts get 500 credits at signup and 10 credits daily - the server-side policy governs);
 2. Get `CUE_API_KEY` at <https://cuecue.cn/hub/api-key> and store it in your local credential facility - **never paste it into chat**; the agent never handles the key;
-3. Install the two skill(s) this package's evidence legs use: `cue-data-mcp` covers disclosure domains and `cue-omni-reader` covers PDF / web / internal-file parsing - the two can run together, with your material first and the channel filling gaps. All of them ship in Cue's official skill collection (sensedeal); one command, two forms:
+3. Install the two skill(s) this package's evidence legs use: `cue-cli` covers disclosure domains (the unified entry for data lookup is `cue_search`) and `cue-omni-reader` covers PDF / web / internal-file parsing - the two can run together, with your material first and the channel filling gaps. All of them ship in Cue's official skill collection (sensedeal); one command, two forms:
    - whole set: `npx skills add sensedeal/cue-skills` (it lists the skills published in that collection; pick what to install);
-   - one at a time: `npx skills add sensedeal/cue-skills --skill cue-data-mcp`, swapping the last name for `cue-omni-reader` installs just that one.
+   - one at a time: `npx skills add sensedeal/cue-skills --skill cue-cli`, swapping the last name for `cue-omni-reader` installs just that one. The data leg always goes through the unified `cue_search` entry (official `cue-data-mcp` is now a migration-compatibility name); when the unified entry cannot answer, mark "not found" instead of switching channels and hoping for a hit.
 
    Afterwards check three separate things, because they are not the same fact: **skill installed ≠ credentials configured ≠ channel connected**.
    - installed: list your installed skills again and the names from the command above show up (this only proves the files landed, not that data flows);

@@ -4,7 +4,7 @@ slug: cue-ma-restructuring-terms-cn
 displayName: "M&A Restructuring Terms Card"
 summary: "Eight verbatim cards of an A-share M&A filing; reference figures never count."
 description: "A-share M&A card: one report or proposal into eight verbatim items with quote and anchor; gaps read 未检索到; consideration, issue price and guarantee need their own figure - book value or a date do not count; worth, valuation, approval odds and price stay [待人工]. Not for advice. Triggers: M&A terms"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 inputs:
   - ma-restructuring-document
@@ -15,7 +15,7 @@ metadata:
     requires:
       bins: ["python3"]
       # "optional" means the card still works on text you paste; installed is what enables channel-side retrieval and attachment parsing
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -56,6 +56,22 @@ tags: [M&A, restructuring, A-share, verbatim card, profit guarantee]
 5. **Human only**: whether the deal is worth doing, whether the valuation is fair, whether exchange review and CSRC registration will succeed, post-resumption price behaviour, dilution impact, whether the profit guarantee can be met - all `[待人工]`.
 
 ## 4. Data channels (live catalog values)
+
+### 4.0 Entry-point migration
+
+Cue has unified its entry point: **all structured lookups go through `cue_search`** (unified Cue MCP / the `cue search` CLI), and no new per-topic data-mcp connection is being added (official `cue-data-mcp` is now a migration-compatibility name). This skill's source-text leg runs as the table below says, with **no loss of capability** (already verified to cover what the per-domain path used to):
+
+| Priority | Channel | How | When |
+|---|---|---|---|
+| **Preferred** | Unified entry `cue_search` | Unified MCP (`https://mcp.cuecue.cn/api/cue/mcp`, 6 tools) or the CLI `cue search "<question>" --json`; note the returned `id` and follow up with `cue_task` / `--task <ID>` | **All structured lookups**; write the natural-language query as "entity + period + metric" |
+| Compatibility fallback | Direct per-domain MCP | The flow below — anonymous `mcp-catalog` for the live domain list and `routing`, then `tools/list` with `Authorization: Bearer` — is **kept as is** | Only when the unified entry explicitly returns "not found" and this skill needs domain-level `tools/list` control; note `channel=per-domain compat` in the ledger |
+
+**Discipline (follow every line)**:
+1. **Store the task ID on submission; resubmitting is billed again**: for `running` / `preparing`, always poll the original task.
+2. **Relay only the billing facts the service returns**: report `credits_charged` when `billing.status=settled`, "settling" when `pending`; **never infer a charge from balance changes**.
+3. **`resolved_kind` decides which result to read**: search reads `result.answer` + `result.sources`; research reads `result.report`.
+4. **Missing data is not a reason to fill in**: mark "not found" — do not switch channels and hope for a hit; the "this skill promises neither that the domain is open" line below still holds.
+
 - Discovery first: anonymous `GET https://cuecue.cn/api/mcp-catalog` for the live domain list and `routing`; take the M&A and disclosure domains at their current values and **never hard-code tool names or counts**; after connecting, send `tools/list` with `Authorization: Bearer` and trust only what comes back;
 - Source-text leg: the route that finds **reports, proposals and related announcements** sits on the data leg; this skill does not promise that domain is open, nor any freshness;
 - Body leg: long attachments and multi-page PDFs (the full report, valuation and audit notes, target financial statements) go to the parsing channel (outline → section by section; billing and availability as the server reports); this skill starts that leg only when a quote lives inside an attachment, never by default;

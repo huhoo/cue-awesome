@@ -4,7 +4,7 @@ slug: cue-prospectus-digest-cn
 displayName: "招股书速览"
 summary: "Eight verbatim items from an IPO prospectus; page anchors; self-praise tagged."
 description: "An A-share IPO prospectus read verbatim into eight items: lines carry their source sentence and a page anchor, self-praise is tagged as the issuer statement, figures keep the printed period and unit, absent items are named. Valuation, subscription and direction calls stay human-only."
-version: "0.1.1"
+version: "0.1.2"
 license: MIT
 inputs:
   - prospectus-document
@@ -14,7 +14,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -56,6 +56,22 @@ tags: [招股书, 逐字卡, A股, 发行, 页码锚]
 5. **Pending human**: valuation and comparables, whether to subscribe, price direction and drawdown, and any ranking of risks — all `[待人工]`.
 
 ## 4. Data channels (live catalog values govern)
+
+### 4.0 Entry-point migration
+
+Cue has unified its entry point: **all structured lookups go through `cue_search`** (unified Cue MCP / the `cue search` CLI), and no new per-topic data-mcp connection is being added (official `cue-data-mcp` is now a migration-compatibility name). This skill's source leg runs as the table below says, with **no loss of capability** (already verified to cover what the per-domain path used to):
+
+| Priority | Channel | How | When |
+|---|---|---|---|
+| **Preferred** | Unified entry `cue_search` | Unified MCP (`https://mcp.cuecue.cn/api/cue/mcp`, 6 tools) or the CLI `cue search "<question>" --json`; note the returned `id` and follow up with `cue_task` / `--task <ID>` | **All structured lookups**; write the natural-language query as "entity + period + metric" |
+| Compatibility fallback | Direct per-domain MCP | The flow below — anonymous `mcp-catalog` for the live domain list and `routing`, then `tools/list` with `Authorization: Bearer` — is **kept as is** | Only when the unified entry explicitly returns "not found" and this skill needs domain-level `tools/list` control; note `channel=per-domain compat` in the ledger |
+
+**Discipline (follow every line)**:
+1. **Store the task ID on submission; resubmitting is billed again**: for `running` / `preparing`, always poll the original task.
+2. **Relay only the billing facts the service returns**: report `credits_charged` when `billing.status=settled`, "settling" when `pending`; **never infer a charge from balance changes**.
+3. **`resolved_kind` decides which result to read**: search reads `result.answer` + `result.sources`; research reads `result.report`.
+4. **Missing data is not a reason to fill in**: mark "not found" — do not switch channels and hope for a hit; the "this skill promises neither that the domain is open" line below still holds.
+
 - Discovery first: an anonymous `GET https://cuecue.cn/api/mcp-catalog` returns the live domain list and `routing`; issuance and disclosure domains are taken from its current values, **no tool names or tool counts are hard-coded**; once connected, send `tools/list` with `Authorization: Bearer` and read what comes back;
 - Source leg: fetching the prospectus text and its draft runs on the data leg; this skill promises neither that the domain is open nor that drafts update in real time;
 - Section leg: several-hundred-page bodies and attachments go to the parsing channel (outline → take by section; billing and availability as reported by the service), started per section rather than wholesale;

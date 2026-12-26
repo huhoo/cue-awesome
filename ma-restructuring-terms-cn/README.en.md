@@ -42,9 +42,9 @@ This skill has two evidence legs: **source text** (finding the report, the propo
 
 1. Register at <https://cuecue.cn>;
 2. Get `CUE_API_KEY` at <https://cuecue.cn/hub/api-key> and store it as local credential - **never paste it into chat**; the agent does not handle keys;
-3. Install the two skills: `cue-data-mcp` for the source-text leg, `cue-omni-reader` for the parsing leg. One command, two forms:
+3. Install the two skills: `cue-cli` for the source-text leg (the unified entry for data lookup is `cue_search`), `cue-omni-reader` for the parsing leg. One command, two forms: The data leg always goes through the unified `cue_search` entry (official `cue-data-mcp` is now a migration-compatibility name); when the unified entry cannot answer, mark "not found" instead of switching channels and hoping for a hit.
    - whole set: `npx skills add sensedeal/cue-skills` (it lists the public skills of that collection and prompts which to install);
-   - single: `npx skills add sensedeal/cue-skills --skill cue-data-mcp` (swap the trailing name for `cue-omni-reader` to install that one only).
+   - single: `npx skills add sensedeal/cue-skills --skill cue-cli` (swap the trailing name for `cue-omni-reader` to install that one only).
 
 Configuration pointers are pointers only, never re-explained steps: source text on the data leg at <https://cuecue.cn/hub#mcp>; long attachments and PDFs on the parsing leg at <https://cuecue.cn/hub/omni-reader>; the key at <https://cuecue.cn/hub/api-key>.
 

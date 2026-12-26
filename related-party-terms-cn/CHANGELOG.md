@@ -1,5 +1,13 @@
 # 更新日志
 
+### 0.1.2 — 2026-12-26（Cue 入口换代：原文腿首选统一 `cue_search`，`cue-data-mcp` 降为兼容回退；能力与判据零改动）
+- 改因：Cue 官方统一了接入面——结构化取数一律走统一入口 `cue_search`（统一 Cue MCP / `cue search` CLI），官方 `cue-data-mcp` 已自陈为迁移兼容名（其技能面原文：This compatibility name helps existing users migrate. Use the `cue-cli` Skill for new integrations）。本包 frontmatter 与双语说明面的装法句此前都把原文腿写成 `cue-data-mcp`，读者照面文装到的是一枚已降级的名字。
+- 改法（逐处看原文再改，不做批量替换）：①中英技能面 `recommendedSkills` 各去掉 `cue-data-mcp`、加 `cue-cli`（**键里只有两枚，换完仍是两枚**，键名不动）；②技能面 §4 数据通道节首插「### 4.0 入口换代」（英文面同位「### 4.0 Entry-point migration」），写首选（统一入口 `cue_search`）与兼容回退（分域直连）两档＋四条纪律（受理即存 ID 不重发、计费只转述服务端返回、`resolved_kind` 决定读哪个结果、缺数不补数）；③双语说明面「装这两枚」那句的原文腿位与单装位各换一处（`--skill cue-data-mcp` → `--skill cue-cli`），并各接一句「数据腿一律走统一入口 `cue_search`……答不出的标『未检索到』」。
+- **可替换名里仍留 `cue-omni-reader`**：本包原句两枚并列、无「按需／另一腿」那半句，按 G3 新条不自行造主次，故只把首枚（原句里占单装位的那枚）换成 `cue-cli`，可替换名照原句保留 `cue-omni-reader`；本包 frontmatter 键里本就无 `cue-research`，故不新增。
+- **该留的没删**：§4 那条「匿名 `mcp-catalog` 取 live 域清单与 `routing` → 带 `Authorization: Bearer` 发 `tools/list` → 不硬编码工具名与工具数」的流程**原样保留为兼容回退**；「本件不承诺该域开放，也不承诺实时性」与各腿的既有形制约束一字未改；输出契约名目、`[待人工]` 边界、合规红线、机检四道全部照旧；两枚官方配置页 URL 一枚未动。
+- 本版不改任何能力：管线段数、机检判据、红线与快速流程全部照旧；`scripts/` 一字未动。
+- 号序与槽位：0.1.1 → 0.1.2（入口换代＝面文变更，非判定能力变更）。本包版本位两处——中英技能面 frontmatter 各一枚；`scripts/` 内旧版号命中实测 0，故前进不需改脚本。
+
 ### 0.1.1 — 2026-11-12（元数据变更：topics 补入中文需求词，正文与判据零改动）
 - 变更范围：仅 `topics` 一项。`['a-shares','related-party-transaction','clause-extraction','terms-verbatim']` → `['关联交易','关联方','关联交易条款','关联方资金占用','a-shares','related-party-transaction']`。
 - 理由（实测，非推断）：平台检索对 topics 建索引。改前「关联方」搜不到本件（本件的「关联方」只出现在 summary 里，summary 不进检索）；「关联交易」因 displayName 含该词而可命中。补入中文词以覆盖 summary 已经表达、但检索面落空的词。
