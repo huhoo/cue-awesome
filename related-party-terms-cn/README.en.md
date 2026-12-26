@@ -47,7 +47,7 @@ This skill has two evidence legs: **source text** (finding the announcements, ag
    - whole set: `npx skills add sensedeal/cue-skills` (it lists the public skills of that collection and prompts which to install);
    - single: `npx skills add sensedeal/cue-skills --skill cue-data-mcp` (swap the trailing name for `cue-omni-reader` to install that one only).
 
-Configuration pointers are pointers only, never re-explained steps: source text on the data leg at <https://cuecue.cn/hub/mcp>; long attachments and PDFs on the parsing leg at <https://cuecue.cn/hub/omni-reader>; the key at <https://cuecue.cn/hub/api-key>.
+Configuration pointers are pointers only, never re-explained steps: source text on the data leg at <https://cuecue.cn/hub#mcp>; long attachments and PDFs on the parsing leg at <https://cuecue.cn/hub/omni-reader>; the key at <https://cuecue.cn/hub/api-key>.
 
 ### Connectivity self-check
 

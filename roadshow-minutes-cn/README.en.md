@@ -47,7 +47,7 @@ This skill has two evidence legs: **text parsing** (long transcripts and multi-p
    - whole set: `npx skills add sensedeal/cue-skills` (it lists the skills that set publishes, pick what you want);
    - one at a time: `npx skills add sensedeal/cue-skills --skill cue-omni-reader` (swap the trailing name for `cue-data-mcp` to install that one instead).
 
-Pointers only, no duplicated setup steps: bodies and attachments run on the parsing leg, its official configuration page is <https://cuecue.cn/hub/omni-reader>; fetching the official record runs on the data leg, its official configuration page is <https://cuecue.cn/hub/mcp>; the key comes from <https://cuecue.cn/hub/api-key>.
+Pointers only, no duplicated setup steps: bodies and attachments run on the parsing leg, its official configuration page is <https://cuecue.cn/hub/omni-reader>; fetching the official record runs on the data leg, its official configuration page is <https://cuecue.cn/hub#mcp>; the key comes from <https://cuecue.cn/hub/api-key>.
 
 ### Connectivity self-check (how far each claim actually proves)
 

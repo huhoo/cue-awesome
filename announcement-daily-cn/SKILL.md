@@ -58,7 +58,7 @@ tags: [投研, 公告, A股, 清单, 速览]
 - 发现先行：匿名 `GET https://cuecue.cn/api/mcp-catalog` 取 live 域清单与 `routing`，公告与披露相关域按现值取，**不硬编码工具名与工具数**；连上之后带 `Authorization: Bearer` 发 `tools/list`，以现场返回为准；
 - 清单腿：公告标题与披露日期走数据腿的清单能力（逐域 live 现值），本件不承诺实时性；
 - 附件腿：单份公告的正文与长附件交解析通道（大纲→按节取用；计费与可用性以服务端返回为准），本件只在「要点需要回原文核对」时发起，不默认全量解析；
-- 上面三条通道的官方配置页在这里只给指针、不复述开通步骤：数据腿官方配置页 <https://cuecue.cn/hub/mcp>；解析腿官方配置页 <https://cuecue.cn/hub/omni-reader>；取 key 走 <https://cuecue.cn/hub/api-key>。
+- 上面三条通道的官方配置页在这里只给指针、不复述开通步骤：数据腿官方配置页 <https://cuecue.cn/hub#mcp>；解析腿官方配置页 <https://cuecue.cn/hub/omni-reader>；取 key 走 <https://cuecue.cn/hub/api-key>。
 
 ## 5. 合规红线（随套件）
 - 评级／目标价／走势预测一律 `[待人工]`；禁必涨／稳赚／零风险／保证收益类词；

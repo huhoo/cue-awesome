@@ -73,7 +73,7 @@ tags: [会计差错, 追溯调整, 前期差错更正, 重述, 期初未分配�
 - 原文腿：找**更正公告与年报附注原文**那一路在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：更正公告常是独立 PDF，年报附注里的前期差错更正表又夹在数百页正文中（累积影响表、各科目重述表、比较报表重述说明），长附件与扫描件交解析通道（`cue-omni-reader`：大纲→按节取用；计费与可用性以服务端返回为准），本件只在原句落在附件里时发起；
 - 深研那枚 `cue-research` 是独立入口（自带运行脚本）；凭据同一把 key，取 key 走 <https://cuecue.cn/hub/api-key>；
-- 通道配置页只给指针、不复述开通步骤：找原文走数据腿 <https://cuecue.cn/hub/mcp>；长附件与 PDF 走解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
+- 通道配置页只给指针、不复述开通步骤：找原文走数据腿 <https://cuecue.cn/hub#mcp>；长附件与 PDF 走解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
 
 ## 5. 合规红线
 

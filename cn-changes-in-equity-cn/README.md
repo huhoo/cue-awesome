@@ -98,7 +98,7 @@ curl -sS -X POST "$ROUTING_URL" -H "Authorization: Bearer $CUE_API_KEY" \
 - **原文腿**：年报的合并所有者权益变动表、附注·利润分配与所有者投入走数据腿；该域是否开放、是否实时，以 catalog 返回为准，本件不承诺。
 - **正文腿**：权益变动表常是任意页幅的横排大表（十几列、跨页），截图与扫描件交 `cue-omni-reader` 解析——先取大纲，再按节取用；计费与可用性以服务端返回为准。
 - **深研**：`cue-research` 是独立入口（自带运行脚本），凭据同一把 key。
-- 配置页只给指针、不复述开通步骤：数据腿 <https://cuecue.cn/hub/mcp>；解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
+- 配置页只给指针、不复述开通步骤：数据腿 <https://cuecue.cn/hub#mcp>；解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
 
 不装通道也能跑：只拿用户直供的表截图或附注段，七节骨架照样出，代价是横排大表在截图里常缺列，缺列的那几行只能记「未取到」，行列轧平与勾稽可能一项都判不了——机检会明说判了几项。
 

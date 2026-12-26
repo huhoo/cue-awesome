@@ -121,7 +121,7 @@ bash scripts/fixtures/run_fixtures.sh
 
 - 原文腿：年报第一节表格、非经常性损益明细、分季度数据那一路在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：这三张表常是横排大表，截图与扫描件交 `cue-omni-reader`（大纲→按节取用，计费以服务端返回为准）；
-- 通道配置页只给指针：<https://cuecue.cn/hub/mcp> ／ <https://cuecue.cn/hub/omni-reader> ／ <https://cuecue.cn/hub/api-key>。
+- 通道配置页只给指针：<https://cuecue.cn/hub#mcp> ／ <https://cuecue.cn/hub/omni-reader> ／ <https://cuecue.cn/hub/api-key>。
 
 ---
 

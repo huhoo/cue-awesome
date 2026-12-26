@@ -23,7 +23,7 @@
 - 要把某句升到丙层：起数据腿去取公司发布的投资者关系活动记录表，取到才写两句并列；取不到就照实写「本次两份未齐，口径不判」；
 - 原句在多页附件里：起解析通道按节取用，取到那一句才写进项行，取不到就进缺数清单。
 
-三条通道的官方配置页在本包对外面只给指针：解析腿 <https://cuecue.cn/hub/omni-reader>；数据腿 <https://cuecue.cn/hub/mcp>；取 key <https://cuecue.cn/hub/api-key>。域与工具名一律以 live catalog 现值为准，本文不列固定清单、不写枚数。
+三条通道的官方配置页在本包对外面只给指针：解析腿 <https://cuecue.cn/hub/omni-reader>；数据腿 <https://cuecue.cn/hub#mcp>；取 key <https://cuecue.cn/hub/api-key>。域与工具名一律以 live catalog 现值为准，本文不列固定清单、不写枚数。
 
 ## 待人工的三类
 

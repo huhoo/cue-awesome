@@ -42,7 +42,7 @@ Two evidence legs are optional: **source text** (finding the prospectus and anno
    - whole set: `npx skills add sensedeal/cue-skills`;
    - single: `npx skills add sensedeal/cue-skills --skill cue-data-mcp` (swap the trailing name for `cue-omni-reader` to install only that one).
 
-Configuration pages are pointed at, not restated: data leg <https://cuecue.cn/hub/mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
+Configuration pages are pointed at, not restated: data leg <https://cuecue.cn/hub#mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
 
 ### Connectivity self-check
 

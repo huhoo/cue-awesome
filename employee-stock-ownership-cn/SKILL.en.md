@@ -70,7 +70,7 @@ tags: [员工持股, 条款, A股, 逐字卡, 持有人]
 - Source leg: finding **ESOP drafts, implementation announcements and holders' meeting resolutions** sits on the data leg; this package promises neither that the domain is open nor any real-time behaviour.
 - Body leg: long attachments and multi-page PDFs (full draft, legal opinion, independent financial adviser report, holders' meeting resolution) go to the parsing channel (outline first, then section by section; billing and availability follow the server response). This package invokes it only when the quote lives in an attachment, never parsing everything by default.
 - The research skill `cue-research` is a separate entry point with its own runner; it uses the same key, obtained at <https://cuecue.cn/hub/api-key>.
-- Official configuration pages are pointers only, with no setup steps restated: source retrieval on the data leg, <https://cuecue.cn/hub/mcp>; long attachments and PDFs on the parsing leg, <https://cuecue.cn/hub/omni-reader>; the key at <https://cuecue.cn/hub/api-key>.
+- Official configuration pages are pointers only, with no setup steps restated: source retrieval on the data leg, <https://cuecue.cn/hub#mcp>; long attachments and PDFs on the parsing leg, <https://cuecue.cn/hub/omni-reader>; the key at <https://cuecue.cn/hub/api-key>.
 
 ## 5. Red lines (shipped with the suite)
 - Whether the plan is worth joining, whether the transfer price is fair, whether the performance targets are reachable, whether vesting will happen, how individual income tax and deferred taxation apply, and the effect on earnings and share price all stay `[待人工]`. Banned outright: "guaranteed profit", "zero risk", "guaranteed return", "bullish", "recommend joining", "recommend subscribing", "certain to rise".

@@ -59,7 +59,7 @@ tags: [定增, 条款, A股, 再融资, 逐字卡]
 - 原文腿：条款所在披露文件先取清单与定位（逐域 live 现值），本件不承诺实时性；
 - 解析腿：募集说明书与长附件的正文交解析通道（大纲→按节取用；计费与可用性以服务端返回为准），本件只在「条款落在附件里」时发起，不默认全量解析；
 - 深研那枚 `cue-research` 是独立入口（自带运行脚本）；它的凭据同那把 key，取 key 走 <https://cuecue.cn/hub/api-key>；
-- 通道的官方配置页在这里只给指针、不复述开通步骤：原文清单走数据腿，官方配置页 <https://cuecue.cn/hub/mcp>；附件正文走解析腿，官方配置页 <https://cuecue.cn/hub/omni-reader>；取 key 走 <https://cuecue.cn/hub/api-key>。
+- 通道的官方配置页在这里只给指针、不复述开通步骤：原文清单走数据腿，官方配置页 <https://cuecue.cn/hub#mcp>；附件正文走解析腿，官方配置页 <https://cuecue.cn/hub/omni-reader>；取 key 走 <https://cuecue.cn/hub/api-key>。
 
 ## 5. 合规红线（随套件）
 - 参与建议、摊薄好坏、审批快慢、锁定期后供给压力一律 `[待人工]`；禁必涨／稳赚／零风险／保证收益类词；

@@ -25,14 +25,14 @@ Agent 思考，Cue 感知。用 **Cue Omni Reader** 把上市公司自己披露�
 | 通道 | 本件用途 | 未开通时（不报错，降级） |
 |---|---|---|
 | `cue-omni-reader`（主解析通道） | 解析每份披露；`detail="grounded"` 给出原 PDF 页码，`cue.py ingest` 按页落盘 | `cue.py local` 本地解析兜底（PyMuPDF / pdftotext / EDGAR 分页），材料目录里标 `local` |
-| `cue-data-mcp`（可选） | `disclosure_cn` / `disclosure` 域列公告清单和公告索引号，核对补全清单 | `cue.py fetch` 从巨潮资讯 / SEC EDGAR 公开索引列清单（零消耗） |
+| `cue-cli`（可选，数据腿） | 走统一入口 `cue_search` 列公告清单和公告索引号，核对补全清单；分域直连只作兼容回退 | `cue.py fetch` 从巨潮资讯 / SEC EDGAR 公开索引列清单（零消耗） |
 | `cue-research`（可选，≤1 次） | 给“为何现在”补行业、同业或事件背景，只写进解释，不作引文证据 | 不发起，解释只依据披露原文 |
 
 Omni 解析和 cue-research 会消耗积分：Agent 发起前会先告诉你要解析几份、各是什么，等你同意；只转述服务端返回的计费事实，不估算单价。你也可以只让年报、半年报走 Omni，公告走本地兜底。
 
 ## 首次开通 Cue（三步，可跳过）
 
-注册 <https://cuecue.cn>（新账号注册送 500 积分、每日 10 积分，以服务端为准）→ <https://cuecue.cn/hub/api-key> 取 `CUE_API_KEY` 入本地凭据（**别贴进聊天**）→ 装本件用到的三枚 skill：主解析腿是 `cue-omni-reader`，要列公告清单加 `cue-data-mcp`，要给「为何现在」补背景加 `cue-research`（≤1 次，可不做）。三枚都由 Cue 官方技能集合（sensedeal）发布，一条命令两种写法：整套 `npx skills add sensedeal/cue-skills`（它会列出该集合公开的各枚 skill，按提示挑要装的）；单装 `npx skills add sensedeal/cue-skills --skill cue-omni-reader`（把末尾那枚名字换成 `cue-data-mcp` 或 `cue-research` 就只装那一枚）。 配置页也只给指针：主解析腿 `cue-omni-reader` 的官方配置页 <https://cuecue.cn/hub/omni-reader>，可选的 `cue-data-mcp` 走数据腿官方配置页 <https://cuecue.cn/hub/mcp>；深研那枚 `cue-research` 是独立入口（自带运行脚本）；它的凭据同那把 key，取 key 走 <https://cuecue.cn/hub/api-key>；各自的用途与未开通时的兜底照上面那张表那三行。
+注册 <https://cuecue.cn>（新账号注册送 500 积分、每日 10 积分，以服务端为准）→ <https://cuecue.cn/hub/api-key> 取 `CUE_API_KEY` 入本地凭据（**别贴进聊天**）→ 装本件用到的三枚 skill：主解析腿是 `cue-omni-reader`，要列公告清单加 `cue-cli`（数据快查的统一入口），要给「为何现在」补背景加 `cue-research`（≤1 次，可不做）。三枚都由 Cue 官方技能集合（sensedeal）发布，一条命令两种写法：整套 `npx skills add sensedeal/cue-skills`（它会列出该集合公开的各枚 skill，按提示挑要装的）；单装 `npx skills add sensedeal/cue-skills --skill cue-omni-reader`（把末尾那枚名字换成 `cue-cli` 或 `cue-research` 就只装那一枚）。 配置页也只给指针：主解析腿 `cue-omni-reader` 的官方配置页 <https://cuecue.cn/hub/omni-reader>，可选的数据腿（统一入口 `cue_search`）走数据腿官方配置页 <https://cuecue.cn/hub#mcp>；深研那枚 `cue-research` 是独立入口（自带运行脚本）；它的凭据同那把 key，取 key 走 <https://cuecue.cn/hub/api-key>；各自的用途与未开通时的兜底照上面那张表那三行。
 
    装完把三件事分开自查，它们互不等价：**装好 skill ≠ 已配凭据 ≠ 通道已连**。
    - 装好＝你这一侧重新列一次已安装 skill，清单里能看到上一步那几枚的名字（这只证明文件到位，不证明取到数）；

@@ -2,7 +2,7 @@
 name: cue-lead-pieces
 description: "Checks each quote word for word within ±1 of the cited page: Cue Omni Reader parses company filings (cninfo/EDGAR) into page-numbered text; --fix corrects cites, restores wording, drops unsupported quotes. Not investment advice. Triggers: credit signals, quote verification, 10-K, 年报, 引文核对。"
 license: MIT
-version: "0.4.35"
+version: "0.4.36"
 slug: cue-lead-pieces
 displayName: 财报引文逐字核对
 summary: "Check quotes word-for-word within ±1 of the cited page; --fix corrects cites."
@@ -11,7 +11,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-omni-reader", "cue-data-mcp", "cue-research"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader", "cue-research"]
 ---
 
 # cue-lead-pieces
@@ -23,15 +23,30 @@ Every quote in a lead piece is cut by the program from the parsed page text, not
 
 Script: `scripts/cue.py` next to this file (Python 3.9+ standard library). Below, `CUE` is its full path and `DIR` is the company's data directory.
 
+## Entry-point migration
+
+Cue has unified its entry point: **all structured lookups go through `cue_search`** (unified Cue MCP / the `cue search` CLI), and no new per-topic data-mcp connection is being added (official `cue-data-mcp` 0.4.0 is now a migration-compatibility name). This skill's data leg runs as the table below says, with **no loss of capability**:
+
+| Priority | Channel | How | When |
+|---|---|---|---|
+| **Preferred** | Unified entry `cue_search` | Unified MCP (`https://mcp.cuecue.cn/api/cue/mcp`, 6 tools) or the CLI `cue search "<question>" --json`; note the returned `id` and follow up with `cue_task` / `--task <ID>` | **All structured lookups**; write the natural-language query as "entity + period + metric" |
+| Compatibility fallback | Direct per-domain MCP | The `mcp-catalog` → `routing` → `tools/list` flow in the section below is **kept as is** | Only when the unified entry explicitly returns "not found" for the question and this skill needs domain-level `tools/list` control; note `channel=per-domain compat` in the ledger |
+
+**Discipline (follow every line)**:
+1. **Store the task ID on submission; resubmitting is billed again**: for `running` / `preparing`, always poll the original task instead of submitting the same question again.
+2. **Relay only the billing facts the service returns**: report `credits_charged` when `billing.status=settled`, "settling" when `pending`; **never infer a single charge from balance changes**.
+3. **`resolved_kind` decides which result to read**: search reads `result.answer` + `result.sources`; research reads `result.report`.
+4. **Missing data is not a reason to fill in**: if the unified entry cannot answer, mark "not found" — do not switch channels and hope for a hit.
+
 ## What each Cue channel does here
 
 | Channel | Use in this skill | Not configured (no error, degraded) |
 |---|---|---|
 | **cue-omni-reader** (primary parser) | Parses every filing to Markdown (tables kept as tables); `detail="grounded"` gives the source PDF page of every segment, `ingest` stores text per page, so quote pages match the real pages | `cue.py local` local fallback parser (PyMuPDF / pdftotext / EDGAR page breaks), labeled `local` in the catalog |
-| **cue-data-mcp** (optional) | `disclosure_cn` (A-share) / `disclosure` (overseas) domains list filings and announcement ids to check and complete the `fetch` list | `cue.py fetch` lists filings from the public cninfo / SEC EDGAR index (zero credit) |
+| **cue-cli** (optional, data leg) | Lists filings and announcement ids through the unified `cue_search` entry to check and complete the `fetch` list; direct per-domain connections are the compatibility fallback only | `cue.py fetch` lists filings from the public cninfo / SEC EDGAR index (zero credit) |
 | **cue-research** (optional, at most once) | Adds industry, peer or event context to "why now", written into `explanation`, **never used as quote evidence** | Not launched; `explanation` relies on the filings only |
 
-Each official skill's own `SKILL.md` governs how to call it (those three skill files are external to this package and do not ship with the published artifact): omni's first call is always `parse`, following the live schema; for data-MCP, first `GET https://cuecue.cn/api/mcp-catalog` anonymously for live domains and `routing`, then discover tools with `tools/list` — no hard-coded tool names. Configuration pages, pointers only: the parsing leg (`cue-omni-reader`, the primary parser in the table above) has its page at <https://cuecue.cn/hub/omni-reader>, and `cue-data-mcp` has its data-leg page at <https://cuecue.cn/hub/mcp>; the deep-research skill `cue-research` is its own runner (it ships its own script); this package does not route it through the data-leg page; its credential is the same key - get one at <https://cuecue.cn/hub/api-key>; the fallback column of those same three rows says what runs when a leg is not opened, so nothing is restated here.
+Each official skill's own `SKILL.md` governs how to call it (those three skill files are external to this package and do not ship with the published artifact): omni's first call is always `parse`, following the live schema; the data leg goes through the unified `cue_search` entry, which stores the task id on submission and is polled with `cue_task`, and on the per-domain fallback path you first `GET https://cuecue.cn/api/mcp-catalog` anonymously for live domains and `routing`, then discover tools with `tools/list` — no hard-coded tool names. Configuration pages, pointers only: the parsing leg (`cue-omni-reader`, the primary parser in the table above) has its page at <https://cuecue.cn/hub/omni-reader>, and the data leg (unified entry `cue_search`) has its page at <https://cuecue.cn/hub#mcp>; the deep-research skill `cue-research` is its own runner (it ships its own script); this package does not route it through the data-leg page; its credential is the same key - get one at <https://cuecue.cn/hub/api-key>; the fallback column of those same three rows says what runs when a leg is not opened, so nothing is restated here.
 
 ## Shared rules
 

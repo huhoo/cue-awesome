@@ -74,7 +74,7 @@ tags: [递延所得税, 可抵扣亏损, 所得税费用, 暂时性差异, 税�
 - 原文腿：找**附注全文与相关公告原文**那一路在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：递延所得税与所得税费用常夹在数百页年报里（递延所得税明细表、未确认亏损到期表、所得税费用调节表），长附件与扫描件交解析通道（`cue-omni-reader`：大纲→按节取用；计费与可用性以服务端返回为准），本件只在原句落在附件里时发起；
 - 深研那枚 `cue-research` 是独立入口（自带运行脚本）；凭据同一把 key，取 key 走 <https://cuecue.cn/hub/api-key>；
-- 通道配置页只给指针、不复述开通步骤：找原文走数据腿 <https://cuecue.cn/hub/mcp>；长附件与 PDF 走解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
+- 通道配置页只给指针、不复述开通步骤：找原文走数据腿 <https://cuecue.cn/hub#mcp>；长附件与 PDF 走解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
 
 ## 5. 合规红线
 

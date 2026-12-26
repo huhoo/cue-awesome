@@ -2,7 +2,7 @@
 name: sector-overview
 displayName: 行业景气全景-cn
 slug: cue-sector-overview
-version: "0.1.35"
+version: "0.1.36"
 summary: "行业景气全景（A股口径）：六节固定形制，分析维度按行业动态生成 2–4 个——每个判断词当场答得出「凭什么：哪条序列、哪个口径、截至哪天」。"
 description: "给行业名＋时间窗，产出六节固定景气度报告：维度不背框架库，由深研按行业动态生成 2–4 个；交付带可比序列锚的行业冷热证据——判断词当场可答凭哪条序列与口径、截至哪天，附代表 A 股公司清单与覆盖缺口。评级词零容忍，不出行业观点。不适合：荐股择时、承诺非公开数据覆盖。适合：行业开题、会前准备、尽调章节。Do NOT use for: stock picks or timing, promises of non-public coverage. 装：npx skills add huhoo/cue-awesome --skill sector-overview（装完重列清单核对）。"
 tags: [投研, 行业研究, A股, 景气度]
@@ -22,7 +22,7 @@ metadata:
       - name: CUE_API_KEY
         required: false
         desc: "可选凭据：缺位时本包按面文所述走用户直供与降级路径；带上才走渠道侧取证。"
-  optionalSkills: ["cue-data-mcp", "cue-research", "cue-omni-reader"]
+  optionalSkills: ["cue-cli", "cue-research", "cue-omni-reader"]
 ---
 
 # sector-overview — 行业景气全景-cn（AI 初稿）
@@ -78,7 +78,22 @@ sector-<行业名>-<窗口>/
 
 ## 5. 套件连携
 
-本件的「行业素材段」（§2+§3 的带锚序列与政策时间线）可作外部写作的参考输入：带锚序列与政策时间线留在文件里，被引用时锚随行走，不得只搬结论。配置指针：数据腿官方配置页 <https://cuecue.cn/hub/mcp>、解析腿官方配置页 <https://cuecue.cn/hub/omni-reader>（本件取证腿＝`cue-data-mcp` 与 `cue-research`，`cue-omni-reader` 按需）。
+本件的「行业素材段」（§2+§3 的带锚序列与政策时间线）可作外部写作的参考输入：带锚序列与政策时间线留在文件里，被引用时锚随行走，不得只搬结论。配置指针：数据腿官方配置页 <https://cuecue.cn/hub#mcp>、解析腿官方配置页 <https://cuecue.cn/hub/omni-reader>（本件取证腿＝`cue-cli` 与 `cue-research`，`cue-omni-reader` 按需）。
+
+### 5.1 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 0.4.0 已降为迁移兼容名）。本件的数据腿按下表执行，**能力不减**：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | `mcp-catalog` → `routing` → `tools/list` 那一路**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发。
 
 ## 6. 边界与拒答
 

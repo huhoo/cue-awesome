@@ -120,7 +120,7 @@ bash scripts/fixtures/run_fixtures.sh
 
 - 原文腿：年报附注里预期信用损失／金融工具减值那一段在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：这一段常是横排大表，截图与扫描件交 `cue-omni-reader`（大纲→按节取用，计费以服务端返回为准）；
-- 通道配置页只给指针：<https://cuecue.cn/hub/mcp> ／ <https://cuecue.cn/hub/omni-reader> ／ <https://cuecue.cn/hub/api-key>。
+- 通道配置页只给指针：<https://cuecue.cn/hub#mcp> ／ <https://cuecue.cn/hub/omni-reader> ／ <https://cuecue.cn/hub/api-key>。
 
 ---
 

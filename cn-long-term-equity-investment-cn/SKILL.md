@@ -94,7 +94,7 @@ tags: [长期股权投资, 权益法, 成本法, 联营企业, 合营企业]
 - 文本腿：年报附注与同披件走数据腿；开放度与新鲜度不承诺；
 - 正文腿：按被投资单位列的明细表常藏在数百页文件里，长附件与扫描件走解析通道（`cue-omni-reader`：先大纲、再逐节）——**只有原句落在附件里才发起**；
 - `cue-research` 是独立入口、独立 runner，同一个 key，申请入口 <https://cuecue.cn/hub/api-key>；
-- 配置页只作指针：文本腿 <https://cuecue.cn/hub/mcp>；解析腿 <https://cuecue.cn/hub/omni-reader>；key <https://cuecue.cn/hub/api-key>。
+- 配置页只作指针：文本腿 <https://cuecue.cn/hub#mcp>；解析腿 <https://cuecue.cn/hub/omni-reader>；key <https://cuecue.cn/hub/api-key>。
 
 ## 5. 合规红线
 

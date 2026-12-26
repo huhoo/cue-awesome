@@ -9,7 +9,7 @@ produces:
   - credit-signal-pack
   - material-catalog
   - parsed-doc
-version: "0.4.35"
+version: "0.4.36"
 slug: cue-lead-pieces
 displayName: 财报引文逐字核对
 summary: "用 Cue Omni Reader 解析公司披露，建带页码的信用线索件，逐句核对引文是否逐字出自所注页±1，对不上的标出或改回。"
@@ -18,7 +18,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-omni-reader", "cue-data-mcp", "cue-research"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader", "cue-research"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -34,15 +34,30 @@ Agent 思考，Cue 感知。用 Cue 的通道读一家公司自己披露的文�
 
 脚本：本文件同目录下的 `scripts/cue.py`（Python 3.9+ 标准库）。下文 `CUE` 指它的完整路径，`DIR` 指这家公司的数据目录。
 
+## 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 0.4.0 已降为迁移兼容名）。本件的数据腿按下表执行，**能力不减**：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 下文那段 `mcp-catalog` → `routing` → `tools/list` 流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发。
+
 ## Cue 三通道在本件里各做什么
 
 | 通道 | 本件用途 | 未开通时（不报错，降级） |
 |---|---|---|
 | **cue-omni-reader**（主解析通道） | 把每份披露解析成 Markdown（表格保留为表格）；`detail="grounded"` 给出每段文字在原 PDF 的页码，`ingest` 按页落盘，引文页码直接对应原文页 | `cue.py local` 本地解析兜底（PyMuPDF / pdftotext / EDGAR 分页），目录里标 `local` |
-| **cue-data-mcp**（可选） | `disclosure_cn`（A 股）/ `disclosure`（海外）域列公告清单和公告索引号，核对、补全 `fetch` 列出的清单 | `cue.py fetch` 从巨潮资讯 / SEC EDGAR 公开索引列清单（零消耗） |
+| **cue-cli**（可选，数据腿） | 走统一入口 `cue_search` 列公告清单和公告索引号，核对、补全 `fetch` 列出的清单；分域直连只作兼容回退 | `cue.py fetch` 从巨潮资讯 / SEC EDGAR 公开索引列清单（零消耗） |
 | **cue-research**（可选，≤1 次） | 给“为何现在”补行业、同业或事件背景，写进 explanation，**不作引文证据** | 不发起；explanation 只依据披露原文 |
 
-官方技能的调用契约以各自 `SKILL.md` 为准（那三枚技能面属包外件，不随本发布物交付）：omni 首调永远 `parse`，按实时 schema 调用；data-MCP 先匿名 `GET https://cuecue.cn/api/mcp-catalog` 拿 live 域与 `routing`，再按 `tools/list` 现场发现工具，不硬编码工具名。 三条通道的官方配置页只给指针、不复述开通步骤：主解析腿 `cue-omni-reader` 的官方配置页 <https://cuecue.cn/hub/omni-reader>，可选的 `cue-data-mcp` 走数据腿官方配置页 <https://cuecue.cn/hub/mcp>；深研那枚 `cue-research` 是独立入口（自带运行脚本）；它的凭据同那把 key，取 key 走 <https://cuecue.cn/hub/api-key>；各自干什么、未开通时走哪条兜底，照上面那张表那三行，本件不在这里复写一份。
+官方技能的调用契约以各自 `SKILL.md` 为准（那三枚技能面属包外件，不随本发布物交付）：omni 首调永远 `parse`，按实时 schema 调用；数据腿统一入口 `cue_search` 受理即存 ID、按 `cue_task` 续查，分域回退那一路先匿名 `GET https://cuecue.cn/api/mcp-catalog` 拿 live 域与 `routing`，再按 `tools/list` 现场发现工具，不硬编码工具名。 三条通道的官方配置页只给指针、不复述开通步骤：主解析腿 `cue-omni-reader` 的官方配置页 <https://cuecue.cn/hub/omni-reader>，可选的数据腿（统一入口 `cue_search`）走数据腿官方配置页 <https://cuecue.cn/hub#mcp>；深研那枚 `cue-research` 是独立入口（自带运行脚本）；它的凭据同那把 key，取 key 走 <https://cuecue.cn/hub/api-key>；各自干什么、未开通时走哪条兜底，照上面那张表那三行，本件不在这里复写一份。
 
 ## 共守
 

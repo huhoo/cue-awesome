@@ -62,7 +62,7 @@ tags: [related-party, terms, A-share, verbatim card, recusal]
 - Source-text leg: the route that finds **announcements, agreements and proposals** sits on the data leg; this skill does not promise that domain is open, nor any freshness;
 - Body leg: long attachments and multi-page PDFs (the full agreement, the dedicated independent-director meeting resolution, adviser reviews, supervision opinions) go to the parsing channel (outline → section by section; billing and availability as the server reports); this skill starts that leg only when a quote lives inside an attachment, never by default;
 - `cue-research` is a separate entry (it ships its own runner); it uses the same key, obtained at <https://cuecue.cn/hub/api-key>;
-- The official configuration pages are pointers only, not re-explained steps: source text on the data leg at <https://cuecue.cn/hub/mcp>; long attachments and PDFs on the parsing leg at <https://cuecue.cn/hub/omni-reader>; the key at <https://cuecue.cn/hub/api-key>.
+- The official configuration pages are pointers only, not re-explained steps: source text on the data leg at <https://cuecue.cn/hub#mcp>; long attachments and PDFs on the parsing leg at <https://cuecue.cn/hub/omni-reader>; the key at <https://cuecue.cn/hub/api-key>.
 
 ## 5. Compliance red lines
 - Pricing fairness, tunneling, harm to minority holders, whether the vote passes, earnings and share-price impact - all `[待人工]`; banned assertions: "sure profit", "zero risk", "guaranteed return", "positive for the price", "join in", "vote against", "abstain", "will certainly pass", "harms minority holders";

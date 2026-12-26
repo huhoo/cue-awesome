@@ -88,7 +88,7 @@ tags: [分部报告, 经营分部, 报告分部, 分部信息, 分部利润]
 - 文本腿：年报附注与同披件走数据腿；开放度与新鲜度不承诺；
 - 正文腿：分部报告藏在数百页文件里（分部表、抵消明细、勾稽说明），长附件与扫描件走解析通道（`cue-omni-reader`：先大纲、再逐节）——**只有原句落在附件里才发起**；
 - `cue-research` 是独立入口、独立 runner，同一个 key，申请入口 <https://cuecue.cn/hub/api-key>；
-- 配置页只作指针：文本腿 <https://cuecue.cn/hub/mcp>；解析腿 <https://cuecue.cn/hub/omni-reader>；key <https://cuecue.cn/hub/api-key>。
+- 配置页只作指针：文本腿 <https://cuecue.cn/hub#mcp>；解析腿 <https://cuecue.cn/hub/omni-reader>；key <https://cuecue.cn/hub/api-key>。
 
 ## 5. 合规红线
 

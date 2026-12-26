@@ -108,7 +108,7 @@ curl -s -X POST "$MCP_ENDPOINT" \
      -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -c 800
 ```
 
-Configuration pages are pointers only: text leg <https://cuecue.cn/hub/mcp>, parsing leg <https://cuecue.cn/hub/omni-reader>, key <https://cuecue.cn/hub/api-key>.
+Configuration pages are pointers only: text leg <https://cuecue.cn/hub#mcp>, parsing leg <https://cuecue.cn/hub/omni-reader>, key <https://cuecue.cn/hub/api-key>.
 
 ## 7. Fixtures and tests
 

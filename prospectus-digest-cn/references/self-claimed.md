@@ -36,4 +36,4 @@
 | 自称句拿不到依据 | 标「发行人自述」，或直接进缺数清单 | 去掉标注当事实写出 |
 | 稿件版本不明 | 头部申报写「稿件版本未检索到」 | 按申报稿默认 |
 
-找原文与稿件走数据腿，长文件按节取用走解析腿：解析腿官方配置页 <https://cuecue.cn/hub/omni-reader>；数据腿官方配置页 <https://cuecue.cn/hub/mcp>；取 key 走 <https://cuecue.cn/hub/api-key>。域与工具名以 live catalog 现值为准，本文不列固定清单、不写枚数。
+找原文与稿件走数据腿，长文件按节取用走解析腿：解析腿官方配置页 <https://cuecue.cn/hub/omni-reader>；数据腿官方配置页 <https://cuecue.cn/hub#mcp>；取 key 走 <https://cuecue.cn/hub/api-key>。域与工具名以 live catalog 现值为准，本文不列固定清单、不写枚数。

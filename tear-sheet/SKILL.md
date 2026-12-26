@@ -60,7 +60,7 @@ metadata:
 
 - `data-mcp` 直查为主（工具与入参 schema 一律当场发现，域清单与工具面以 catalog 现值为准，本文不抄）；
 - **默认 0 次 cue-research**——一页纸的成立不以深研为前提；需要深研的诉求出现时，降级标注「深研未发起」并指路姊妹件，**不中途烧**；
-- `omni` 仅当需要摘要级原文且域面 section 全文不足时（三级路径同姊妹件）；配置指路：数据腿官方配置页 <https://cuecue.cn/hub/mcp>（本件的取证以 `data-mcp` 直查为主、默认 0 次 cue-research，见上面两条）、解析腿官方配置页 <https://cuecue.cn/hub/omni-reader>（按需的一腿——用得上的场合就是本句那一条：需要摘要级原文而域面 section 全文不足时）。
+- `omni` 仅当需要摘要级原文且域面 section 全文不足时（三级路径同姊妹件）；配置指路：数据腿官方配置页 <https://cuecue.cn/hub#mcp>（本件的取证以 `data-mcp` 直查为主、默认 0 次 cue-research，见上面两条）、解析腿官方配置页 <https://cuecue.cn/hub/omni-reader>（按需的一腿——用得上的场合就是本句那一条：需要摘要级原文而域面 section 全文不足时）。
 - **页眉通道用量声明与 `evidence/` 快照数逐笔对账（缺快照=缺声明，写进台账注因）；全流程 confirm-before-spend 弹窗至多一次**：所有可能计费的调用合并预演、一次问齐——成本可预期=回客件的前提。
 
 ## 4. 管线（三段+门禁）

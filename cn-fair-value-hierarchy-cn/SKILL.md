@@ -94,7 +94,7 @@ AI 整理初稿 ｜ 请回原文核对 ｜ 不构成投资建议 ｜ 判断位 [
 - 原文腿：找**年报附注·公允价值的披露、公允价值层次表、估值技术说明**那一路在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：附注与估值说明常夹在数百页 PDF 里（层次表、转换表、第三层次变动表），长附件与扫描件交解析通道（`cue-omni-reader`：大纲→按节取用；计费与可用性以服务端返回为准），本件只在原句落在附件里时发起；
 - 深研那枚 `cue-research` 是独立入口（自带运行脚本）；凭据同一把 key，取 key 走 <https://cuecue.cn/hub/api-key>；
-- 通道配置页只给指针、不复述开通步骤：找原文走数据腿 <https://cuecue.cn/hub/mcp>；长附件与 PDF 走解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
+- 通道配置页只给指针、不复述开通步骤：找原文走数据腿 <https://cuecue.cn/hub#mcp>；长附件与 PDF 走解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
 
 ### 合规红线
 

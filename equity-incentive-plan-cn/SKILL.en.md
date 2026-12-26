@@ -59,7 +59,7 @@ tags: [equity incentives, clauses, A-shares, verbatim card, grant price]
 - Text leg: the draft full text and companion announcements ride the data leg; openness and freshness are not promised;
 - Body leg: plan drafts run to tens of pages (recipient tables, assessment schedules), so long attachments and multi-page PDFs go through the parsing channel (outline first, section by section; billing and availability follow the server) - started only when the quote sits in an attachment, never by default;
 - `cue-research` is a separate entry with its own runner; it uses the same key, obtained at <https://cuecue.cn/hub/api-key>;
-- Configuration pages are pointers only: text leg <https://cuecue.cn/hub/mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
+- Configuration pages are pointers only: text leg <https://cuecue.cn/hub#mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
 
 ## 5. Compliance red lines
 - Per-share amortisation, exercise gain, dilution, effect on results and "is this positive" stay `[待人工]`; no "steady gain", "zero risk", "guaranteed return", "will surely vest", "join in";

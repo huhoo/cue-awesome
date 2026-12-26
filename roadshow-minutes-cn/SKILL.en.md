@@ -59,7 +59,7 @@ tags: [路演, 调研纪要, A股, 逐字卡, 口头表述]
 - Comparison leg: fetching the company's published activity record runs on the data leg; this skill does not promise the domain is open, nor real-time arrival;
 - Text leg: minute bodies and attachments go to the parsing channel (outline → take by section; billing and availability as reported by the service), started only when a sentence lives in an attachment;
 - The deep-research skill `cue-research` is a separate entry with its own runtime script; it uses the same key, and the key comes from <https://cuecue.cn/hub/api-key>;
-- Pointers only, no duplicated setup steps: the parsing leg's official configuration page is <https://cuecue.cn/hub/omni-reader>; the data leg's official configuration page is <https://cuecue.cn/hub/mcp>; the key comes from <https://cuecue.cn/hub/api-key>.
+- Pointers only, no duplicated setup steps: the parsing leg's official configuration page is <https://cuecue.cn/hub/omni-reader>; the data leg's official configuration page is <https://cuecue.cn/hub#mcp>; the key comes from <https://cuecue.cn/hub/api-key>.
 
 ## 5. Compliance red lines (shared by the suite)
 - Ratings, targets, direction and expectations-gap calls are always `[待人工]`; no guaranteed-gain, risk-free or assured-return wording;

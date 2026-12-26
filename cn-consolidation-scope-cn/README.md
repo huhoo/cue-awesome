@@ -80,7 +80,7 @@ curl -sS -X POST "$ROUTING_URL" -H "Authorization: Bearer $CUE_API_KEY" -d '{"js
 - **原文腿**：财报附注、合并范围变动公告、股权转让公告的原文走数据腿；该域是否开放、是否实时，以 catalog 返回为准。
 - **正文腿**：附注常夹在几百页 PDF 里（合并范围表、变动明细表、在其他主体中的权益表），长附件与扫描件交 `cue-omni-reader` 解析——先取大纲，再按节取用；计费与可用性以服务端返回为准。
 - **深研**：`cue-research` 是独立入口（自带运行脚本），凭据同一把 key。
-- 配置页只给指针、不复述开通步骤：数据腿 <https://cuecue.cn/hub/mcp>；解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
+- 配置页只给指针、不复述开通步骤：数据腿 <https://cuecue.cn/hub#mcp>；解析腿 <https://cuecue.cn/hub/omni-reader>；取 key <https://cuecue.cn/hub/api-key>。
 
 没配凭据时，只能从用户直供的文件里登记，看不到交易所原文那一路，附注明细也只在手头文件里翻。
 

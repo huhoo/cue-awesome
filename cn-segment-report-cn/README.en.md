@@ -97,7 +97,7 @@ In one line: this package slices by **segment** — not by customer, not by erro
 - Second: exchange-filed companions, the segment section of a prospectus;
 - Last: third-party digests — these are downgraded and labelled "second-hand, not checked against the notes".
 
-Data channels follow live catalog values: fetch `https://cuecue.cn/api/mcp-catalog` anonymously first, then connect per the returned domains and `routing`. The parsing leg (`cue-omni-reader`) starts only when the quote sits inside a long attachment or a scan. Configuration pages are pointers only: text leg <https://cuecue.cn/hub/mcp>, parsing leg <https://cuecue.cn/hub/omni-reader>, key <https://cuecue.cn/hub/api-key>.
+Data channels follow live catalog values: fetch `https://cuecue.cn/api/mcp-catalog` anonymously first, then connect per the returned domains and `routing`. The parsing leg (`cue-omni-reader`) starts only when the quote sits inside a long attachment or a scan. Configuration pages are pointers only: text leg <https://cuecue.cn/hub#mcp>, parsing leg <https://cuecue.cn/hub/omni-reader>, key <https://cuecue.cn/hub/api-key>.
 
 ## 7. Fixtures and tests
 

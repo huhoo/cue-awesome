@@ -57,7 +57,7 @@ tags: [tax, tax policy, China, verbatim card, basis]
 - Official-text leg: finding the official text and document number sits on the data leg; this skill promises neither that the domain is open nor real-time access;
 - Body leg: long attachments and multi-page PDFs go through the parsing channel (outline first, section by section; billing and availability follow the server); used only when the quote lives in an attachment;
 - `cue-research` is a separate entry with its own runner; its credential is the same key, issued at <https://cuecue.cn/hub/api-key>;
-- Configuration pages are pointed at, not restated: data leg <https://cuecue.cn/hub/mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
+- Configuration pages are pointed at, not restated: data leg <https://cuecue.cn/hub#mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
 
 ## 5. Red lines
 - Tax calculations, burden changes, savings and refunds stay `[待人工]`; no "save X" or "burden drops" claims, no guaranteed-gain or risk-free wording;

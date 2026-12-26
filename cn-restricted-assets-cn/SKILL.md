@@ -124,7 +124,7 @@ AI 整理初稿 ｜ 请回原文核对 ｜ 不构成投资建议
 - 发现先行：匿名取 live 域清单与 `routing`，**不硬编码工具名与工具数**；连上之后带 `Authorization: Bearer $CUE_API_KEY` 发 `tools/list`，以现场返回为准（可跑的完整两段见 `README.md` 的「数据通道」一节）；
 - 原文腿：年报附注里受限资产那一段在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：这一段常是「项目／账面价值／受限类型／受限原因」的横排大表，截图与扫描件交 `cue-omni-reader`（大纲→按节取用，计费以服务端返回为准）；
-- 通道配置页只给指针：<https://cuecue.cn/hub/mcp> ／ <https://cuecue.cn/hub/omni-reader> ／ <https://cuecue.cn/hub/api-key>。
+- 通道配置页只给指针：<https://cuecue.cn/hub#mcp> ／ <https://cuecue.cn/hub/omni-reader> ／ <https://cuecue.cn/hub/api-key>。
 
 ---
 

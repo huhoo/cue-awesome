@@ -108,7 +108,7 @@ curl -s -X POST "$MCP_ENDPOINT" \
      -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -c 800
 ```
 
-配置页只作指针：文本腿 <https://cuecue.cn/hub/mcp>、解析腿 <https://cuecue.cn/hub/omni-reader>、key <https://cuecue.cn/hub/api-key>。
+配置页只作指针：文本腿 <https://cuecue.cn/hub#mcp>、解析腿 <https://cuecue.cn/hub/omni-reader>、key <https://cuecue.cn/hub/api-key>。
 
 ## 七、跑夹具与测试
 

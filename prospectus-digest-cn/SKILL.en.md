@@ -60,7 +60,7 @@ tags: [招股书, 逐字卡, A股, 发行, 页码锚]
 - Source leg: fetching the prospectus text and its draft runs on the data leg; this skill promises neither that the domain is open nor that drafts update in real time;
 - Section leg: several-hundred-page bodies and attachments go to the parsing channel (outline → take by section; billing and availability as reported by the service), started per section rather than wholesale;
 - The deep-research skill `cue-research` is a separate entry with its own runtime script; it uses the same key, and the key comes from <https://cuecue.cn/hub/api-key>;
-- Pointers only, no duplicated setup steps: originals and drafts on the data leg, official configuration page <https://cuecue.cn/hub/mcp>; long-document retrieval on the parsing leg, official configuration page <https://cuecue.cn/hub/omni-reader>; the key from <https://cuecue.cn/hub/api-key>.
+- Pointers only, no duplicated setup steps: originals and drafts on the data leg, official configuration page <https://cuecue.cn/hub#mcp>; long-document retrieval on the parsing leg, official configuration page <https://cuecue.cn/hub/omni-reader>; the key from <https://cuecue.cn/hub/api-key>.
 
 ## 5. Compliance red lines (shared by the suite)
 - Valuation, comparables, subscription advice, price direction and risk ratings are always `[待人工]`; no guaranteed-gain, risk-free or assured-return wording;

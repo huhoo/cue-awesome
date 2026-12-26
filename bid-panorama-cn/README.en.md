@@ -42,7 +42,7 @@ Two evidence legs are optional: **official text** (finding the notice and public
    - whole set: `npx skills add sensedeal/cue-skills`;
    - single: `npx skills add sensedeal/cue-skills --skill cue-data-mcp` (swap the trailing name for `cue-omni-reader`).
 
-Configuration pages are pointers only: data leg <https://cuecue.cn/hub/mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
+Configuration pages are pointers only: data leg <https://cuecue.cn/hub#mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
 
 ### Connectivity self-check
 

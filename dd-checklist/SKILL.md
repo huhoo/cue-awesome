@@ -213,7 +213,7 @@ python3 scripts/gen_fixtures.py              # 幂等重铺全套样（加题重
 
 ## 8. 通道依赖与降级
 
-首次开通三层本件自己写全（见本件 README 的「首次开通 Cue」那一节）：装本件用 `npx skills add huhoo/cue-awesome --skill dd-checklist`，取证腿 `cue-data-mcp`（`cue-omni-reader` 按需）由 sensedeal 集合发布；注册→`/hub/api-key` 取 key 入本地凭据→带 Bearer 按域 `routing` 实连且 `tools/list` 有返回才算「已连」，匿名 catalog 有返回只算「目录可达」。**不装不报错**。域与工具映射、发现规则、`coming_soon` 域口径见 `references/channel-map.md`。降级路径：data-mcp 不可得→用户贴披露清单（标可信级 L2（用户直供），`sources` 用 `user_supplied`+`path`）（L2 在本件＝文本由用户贴入、未经域直查核验；分档完整定义在财报点评件那一面，本件只按这一档标注不另造）；research 不发起→对应类目整类标「未检索到」并进 §5 账，**不以常识补条目**；全降级仍可用，代价是覆盖率而非准确度。配置指路：数据腿官方配置页 <https://cuecue.cn/hub/mcp>（本件的取证以数据腿为主；连不上就走上面那条降级路径，代价同句写明）；取证走解析腿时，其官方配置页 <https://cuecue.cn/hub/omni-reader>——那是按需的一腿，不配它本件照样出清单，缺的是远端正文那层的逐字与出处。
+首次开通三层本件自己写全（见本件 README 的「首次开通 Cue」那一节）：装本件用 `npx skills add huhoo/cue-awesome --skill dd-checklist`，取证腿 `cue-data-mcp`（`cue-omni-reader` 按需）由 sensedeal 集合发布；注册→`/hub/api-key` 取 key 入本地凭据→带 Bearer 按域 `routing` 实连且 `tools/list` 有返回才算「已连」，匿名 catalog 有返回只算「目录可达」。**不装不报错**。域与工具映射、发现规则、`coming_soon` 域口径见 `references/channel-map.md`。降级路径：data-mcp 不可得→用户贴披露清单（标可信级 L2（用户直供），`sources` 用 `user_supplied`+`path`）（L2 在本件＝文本由用户贴入、未经域直查核验；分档完整定义在财报点评件那一面，本件只按这一档标注不另造）；research 不发起→对应类目整类标「未检索到」并进 §5 账，**不以常识补条目**；全降级仍可用，代价是覆盖率而非准确度。配置指路：数据腿官方配置页 <https://cuecue.cn/hub#mcp>（本件的取证以数据腿为主；连不上就走上面那条降级路径，代价同句写明）；取证走解析腿时，其官方配置页 <https://cuecue.cn/hub/omni-reader>——那是按需的一腿，不配它本件照样出清单，缺的是远端正文那层的逐字与出处。
 
 ## 9. 边界与拒答
 

@@ -70,7 +70,7 @@ Scope split: `cn-goodwill-impairment-risk` judges intangible and goodwill impair
 - Text leg: the notes full text and companions ride the data leg; openness and freshness are not promised;
 - Body leg: development expenditure schedules and intangible asset detail sit inside documents hundreds of pages long, so long attachments and scans go through the parsing channel (`cue-omni-reader`: outline first, section by section; billing and availability follow the server) — started only when the quote sits in an attachment;
 - `cue-research` is a separate entry with its own runner; it uses the same key, obtained at <https://cuecue.cn/hub/api-key>;
-- Configuration pages are pointers only: text leg <https://cuecue.cn/hub/mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
+- Configuration pages are pointers only: text leg <https://cuecue.cn/hub#mcp>; parsing leg <https://cuecue.cn/hub/omni-reader>; key <https://cuecue.cn/hub/api-key>.
 
 ## 5. Compliance red lines
 

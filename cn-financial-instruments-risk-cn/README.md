@@ -117,7 +117,7 @@ bash scripts/fixtures/run_fixtures.sh      # 三档：好样／各自红一道�
     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -c 2000
   ```
 
-- 通道配置页只给指针：<https://cuecue.cn/hub/mcp> ／ <https://cuecue.cn/hub/omni-reader> ／
+- 通道配置页只给指针：<https://cuecue.cn/hub#mcp> ／ <https://cuecue.cn/hub/omni-reader> ／
   <https://cuecue.cn/hub/api-key>。
 
 ---

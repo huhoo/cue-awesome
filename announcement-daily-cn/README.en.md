@@ -47,7 +47,7 @@ This skill has two evidence legs: **list retrieval** (filing titles and disclosu
    - whole set: `npx skills add sensedeal/cue-skills` (it lists the skills that set publishes, pick what you want);
    - one at a time: `npx skills add sensedeal/cue-skills --skill cue-data-mcp` (swap the trailing name for `cue-omni-reader` to install that one instead).
 
-Pointers only, no duplicated setup steps: retrieval runs on the data leg, its official configuration page is <https://cuecue.cn/hub/mcp>; filing text and long documents run on the parsing leg, its official configuration page is <https://cuecue.cn/hub/omni-reader>; the key comes from <https://cuecue.cn/hub/api-key>.
+Pointers only, no duplicated setup steps: retrieval runs on the data leg, its official configuration page is <https://cuecue.cn/hub#mcp>; filing text and long documents run on the parsing leg, its official configuration page is <https://cuecue.cn/hub/omni-reader>; the key comes from <https://cuecue.cn/hub/api-key>.
 
 ### Connectivity self-check (how far each claim actually proves)
 

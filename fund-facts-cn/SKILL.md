@@ -59,7 +59,7 @@ tags: [基金, 产品资料, 境内, 逐字卡, 费率]
 - 原文腿：找**官方概要、合同与招募说明书**那一路在数据腿上，本件不承诺该域开放，也不承诺实时性；
 - 正文腿：长附件与多页 PDF 交解析通道（大纲→按节取用；计费与可用性以服务端返回为准），本件只在原句落在附件里时发起，不默认全量解析；
 - 深研那枚 `cue-research` 是独立入口（自带运行脚本）；它的凭据同那把 key，取 key 走 <https://cuecue.cn/hub/api-key>；
-- 通道的官方配置页只给指针、不复述开通步骤：找官方资料走数据腿，官方配置页 <https://cuecue.cn/hub/mcp>；长附件与 PDF 走解析腿，官方配置页 <https://cuecue.cn/hub/omni-reader>；取 key 走 <https://cuecue.cn/hub/api-key>。
+- 通道的官方配置页只给指针、不复述开通步骤：找官方资料走数据腿，官方配置页 <https://cuecue.cn/hub#mcp>；长附件与 PDF 走解析腿，官方配置页 <https://cuecue.cn/hub/omni-reader>；取 key 走 <https://cuecue.cn/hub/api-key>。
 
 ## 5. 合规红线（随套件）
 - 打新收益、收益预测、预期收益、年化收益、评级与目标价、是否值得申购一律 `[待人工]`；禁「稳赚」「零风险」「保证收益」「必涨」「保本」；
