@@ -4,7 +4,7 @@ slug: cue-cn-other-comprehensive-income-cn
 displayName: "其他综合收益·逐条挂源"
 summary: "其他综合收益逐条挂源：税后净额三数、重分类、归属与折算差额，逐条挂原句。"
 description: "给一份财报或公告，把其他综合收益的披露读成每条都能回到原句的登记表：概况、税后净额明细（税前／所得税影响／税后净额三数）、重分类调整、归属于母公司与少数股东、现金流量套期与折算差额。税后净额与重分类金额一律照抄附注原话，不按 25% 税率或上期比例反算，不自己推重分类去向。Do NOT use for: 递延所得税重算、每股收益重算、评级与目标价。Triggers: 其他综合收益 / 税后净额 / 重分类 / 综合收益 / 现金流量套期储备"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

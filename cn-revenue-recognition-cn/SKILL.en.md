@@ -4,7 +4,7 @@ slug: cue-cn-revenue-recognition-cn
 displayName: "Revenue Recognition · Five Steps, Every Figure Sourced (收入确认)"
 summary: "Revenue recognition, five steps, every figure sourced."
 description: "Reads revenue recognition into a register where every line carries a quote plus an anchor: contracts, performance obligations, transaction price, allocation, point-in-time versus over-time. Splitting and timing only from the quote. No fraud calls. Triggers: revenue recognition / five-step"
-version: 0.1.0
+version: 0.1.1
 license: MIT
 tags: [revenue-recognition, five-step, performance-obligation, variable-consideration, progress]
 ---

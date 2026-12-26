@@ -4,7 +4,7 @@ slug: cue-cn-segment-report-cn
 displayName: "分部报告·逐条挂源"
 summary: "分部报告逐条挂源：报告分部识别、分部收入与利润、分部资产与负债、分部间交易与抵消、与合并报表勾稽，判据只认原句。"
 description: "给一份年报附注或分部报告，把分部信息披露读成每条都能回到原句的台账：报告分部的识别（几个、哪几个、主次要之分、划分依据）、分部收入与利润、分部资产与负债、分部间交易与抵消、与合并报表的勾稽，逐条挂「」原句＋〔锚〕＋[S#]；分部个数与名称、主次要之分只认原句，比例与勾稽差额自算的标〔自算〕并写分子分母出处。Do NOT use for: 判断哪块业务更值钱、建议分拆或剥离、预测对股价的影响、评级与目标价。Triggers: 分部报告 / 经营分部 / 报告分部 / 分部信息 / 分部利润"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -17,7 +17,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

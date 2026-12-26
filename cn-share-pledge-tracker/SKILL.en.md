@@ -4,13 +4,13 @@ slug: cue-cn-share-pledge-tracker
 displayName: "股权质押与解押跟踪·逐条挂源"
 summary: "Chain one shareholder's pledges and releases into a balance timeline."
 description: "A-share pledge tracking: chain one shareholder's pledge and release announcements into a balance timeline, six elements per pledge and three per release, cumulative as before → after, each anchored to the announcement. Do NOT use for: liquidation-risk judgement, ratio rating, price calls."
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

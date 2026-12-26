@@ -4,7 +4,7 @@ slug: cue-cn-notes-receivable-cn
 displayName: "Notes Receivable & Payable · Every Figure Sourced (应收应付票据)"
 summary: "Notes receivable/payable, sourced: class, balance, endorsement, discount."
 description: "Notes receivable and payable, sourced: bank vs commercial acceptance, balance and provision, endorsement and discounting, derecognition, collection and dishonour. Class and derecognition only from the quote. No authenticity or rating calls. Triggers: notes receivable / payable"
-version: 0.1.0
+version: 0.1.1
 license: MIT
 tags: [notes-receivable, notes-payable, endorsement, discounting, derecognition]
 ---

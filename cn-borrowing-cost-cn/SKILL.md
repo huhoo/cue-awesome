@@ -4,7 +4,7 @@ slug: cue-cn-borrowing-cost-cn
 displayName: "借款费用资本化·专门借款与一般借款"
 summary: "把附注「借款费用资本化」那一段读成逐行登记表：专门借款、一般借款、资本化期间，每数挂原句与锚。"
 description: "把年报附注里「借款费用资本化」那一段读成逐行可回到原句的登记表：利息支出合计、其中资本化与费用化的两分、专门借款（本金、年利率、利息、闲置资金收益、资本化金额）、一般借款（加权平均占用额、资本化率、资本化金额）、资本化期间与暂停／终止。每个数照抄附注原句并挂〔锚：…〕[S#]，资本化金额恒等由机检现算。不判断借款是否划算、不评价融资成本与资本结构、不预测以后期间利息、不给评级目标价。Do NOT use for: 判断融资成本高低、资本结构优化建议、预测未来利息、投资评级与目标价。Triggers: 借款费用 / 借款费用资本化 / 专门借款 / 一般借款 / 资本化率 / 资本化期间"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - structured-note
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -111,7 +111,7 @@ AI 整理初稿 ｜ 请回原文核对 ｜ 不构成投资建议
 
 零网络、纯标准库、单文件。输入就是用户直供的附注文本，本件不联网取数、不缓存、不上传。
 
-`CUE_API_KEY` 是**可选**的：带上才走 `cue-data-mcp`／`cue-omni-reader` 那条取证腿去取原文，
+`CUE_API_KEY` 是**可选**的：带上才走 `cue-cli`／`cue-omni-reader` 那条取证腿去取原文，
 缺位时只把用户贴进来的附注排版成上面那张登记表——**形状一样，数只能来自用户**。
 
 带凭据时的通道正路（先握手、按现场返回判，不写死工具清单）：

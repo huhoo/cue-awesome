@@ -4,7 +4,7 @@ slug: cue-cn-financial-instruments-risk-cn
 displayName: "金融工具风险敞口·到期分档与敏感性重算"
 summary: "年报附注「金融工具及其风险」那一段的逐行登记：按剩余期限分档的未折现现金流、利率与汇率敏感性、信用风险集中度，每个数挂原句与锚。"
 description: "把年报或半年报附注里「金融工具及其风险」那一段读成逐行可回到原句的登记表：风险敞口概况、按剩余到期期限分档的合同未折现现金流、利率风险与汇率风险的敏感性影响、信用风险集中度。每个数照抄附注原句并挂〔锚：…〕[S#]，分档求和与敏感性重算由机检现算。不判断流动性是否充裕、不判断偿债能力强弱、不把敞口当已发生损失或可用资金、不给评级目标价。Do NOT use for: 判断偿债能力强弱、测算可动用资金、投资评级与目标价。Triggers: 流动性风险 / 到期分析 / 未折现现金流 / 利率风险 / 汇率风险 / 敏感性分析 / 风险敞口 / 信用风险集中度"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - structured-note
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -109,7 +109,7 @@ AI 整理初稿 ｜ 请回原文核对 ｜ 不构成投资建议
 ## 数据通道
 
 零网络、纯标准库、单文件。输入就是用户直供的附注文本，本件不联网取数、不缓存、不上传。
-`CUE_API_KEY` 是**可选**的：带上才走 `cue-data-mcp`／`cue-omni-reader` 那条取证腿去取原文，
+`CUE_API_KEY` 是**可选**的：带上才走 `cue-cli`／`cue-omni-reader` 那条取证腿去取原文，
 缺位时只把用户贴进来的附注排版成上面那张登记表——**形状一样，数只能来自用户**。
 
 ## 快速开始

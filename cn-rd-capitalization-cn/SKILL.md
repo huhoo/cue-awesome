@@ -4,7 +4,7 @@ slug: cue-cn-rd-capitalization-cn
 displayName: "研发支出资本化·逐条挂源"
 summary: "研发支出资本化逐条挂源：投入与资本化概况、开发支出明细、资本化与费用化划分、资本化条件、摊销与减值，判据只认原句。"
 description: "给一份年报附注或研发专项披露，把研发支出资本化读成每条都能回到原句的台账：研发投入合计与资本化／费用化金额、开发支出的期初期末与本期增减、研究阶段与开发阶段怎么划、五个资本化条件怎么写的、无形资产摊销与减值，逐条挂「」原句＋〔锚〕＋[S#]；阶段划分与条件满足只认原句，比例自算的标〔自算〕并写分子分母出处。Do NOT use for: 判断研发值不值钱或技术是否领先、建议资本化或费用化、测算对利润与股价的影响、评级与目标价。Triggers: 研发支出资本化 / 开发支出 / 资本化率 / 研发投入 / 开发阶段"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -17,7 +17,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

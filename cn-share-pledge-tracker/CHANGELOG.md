@@ -1,5 +1,13 @@
 # 变更记录
 
+### 0.1.1 — 2026-12-26（Cue 入口换代：装法与可选依赖统一走 `cue-cli`；通道节不变、能力与判据零改动）
+- 改因：Cue 官方统一了接入面——结构化取数一律走统一入口 `cue_search`（统一 Cue MCP / `cue search` CLI），官方 `cue-data-mcp` 已自陈为迁移兼容名（其技能面原文：This compatibility name helps existing users migrate. Use the `cue-cli` Skill for new integrations）。本包 frontmatter 把可选数据腿写成 `cue-data-mcp`，宿主按声明装载时会给读者推一枚已降级的名字。
+- 改法：中英技能面 `recommendedSkills` 各去掉 `cue-data-mcp`、加 `cue-cli`（两面各 1 处键值，键名均不动）；两处——中英技能面各一枚；英文面 version 行本就带引号，按 G3 版号双形制分别处理。
+- **本拍不插入节**：本包既有「数据通道／发现先行」节已含 `mcp-catalog` → `routing` → `tools/list` 的发现流程，键值换代后读者照既有节走统一入口即可，故**通道节一字未动**。
+- **该留的没删**：既有数据通道／发现先行节整节原样保留；各枚的取数纪律、输出契约名目、`[待人工]` 边界、合规红线与机检判据全部照旧；官方配置页 URL 一枚未动。
+- 本版不改任何能力：管线、机检判据、红线与快速流程全部照旧；`scripts/` 一字未动。
+- 号序与槽位：0.1.2 → 0.1.1（入口换代＝元数据变更，非能力变更）；`scripts/` 内旧版号命中实测 0。
+
 ### 0.1.0 — 2026-11-09（首版）
 
 - 新件 `cn-share-pledge-tracker`：把同一股东的多笔质押与解押公告串成一条余额变化线，

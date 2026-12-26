@@ -4,7 +4,7 @@ slug: cue-cn-lease-liability-cn
 displayName: "租赁负债与使用权资产·承租人附注登记"
 summary: "把附注「租赁」那一节读成逐行登记表：租赁负债、使用权资产、租赁期与折现率，每数挂原句与锚。"
 description: "把年报附注「租赁」一节读成逐行可回到原句的登记表：租赁负债（一年内到期／一到三年／三年以上到期分档、未折现现金流合计、账面余额）、使用权资产（原值、累计折旧、减值、账面价值）、租赁期与折现率、短期租赁与低价值租赁的简化处理、租赁变更与重估。每个数照抄原句并挂〔锚：…〕[S#]，分档合计与账面价值由机检现算。不判断租赁是否划算、不评价融资安排与资本结构、不预测以后期间租金、不给评级目标价。Do NOT use for: 判断租赁融资成本高低、资本结构优化建议、预测未来租金、投资评级与目标价。Triggers: 租赁 / 租赁负债 / 使用权资产 / 租赁期 / 折现率 / 短期租赁"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - structured-note
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -76,7 +76,7 @@ AI 整理初稿 ｜ 请回原文核对 ｜ 不构成投资建议
 
 零网络、纯标准库、单文件。本件不联网取数、不缓存、不上传：输入就是用户直供的附注文本。
 
-CUE_API_KEY 是**可选**的：带上才走 cue-data-mcp／cue-omni-reader 那条取证腿去取原文，缺位时只把用户贴进来的附注排成上面那张登记表——形状一样，数只能来自用户。
+CUE_API_KEY 是**可选**的：带上才走 `cue-cli`／`cue-omni-reader` 那条取证腿去取原文，缺位时只把用户贴进来的附注排成上面那张登记表——形状一样，数只能来自用户。
 
 带凭据时的通道正路（先握手、按现场返回判，不写死工具清单）：
 

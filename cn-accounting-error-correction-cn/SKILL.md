@@ -4,7 +4,7 @@ slug: cue-cn-accounting-error-correction-cn
 displayName: "前期会计差错更正·逐条挂源"
 summary: "前期会计差错更正逐条挂源：性质与发现时点、更正方法与判据、各期重述金额、期初未分配利润与比较报表、三类变更界线，判据只认原句。"
 description: "给一份财报或更正公告，把前期会计差错更正经读成每条都能回到原句的登记表：差错的性质与发现时点、更正方法（追溯重述法／未来适用法）与判据、受影响的报表科目与各期重述金额、对期初未分配利润与比较报表的影响、与会计政策变更和会计估计变更的界线，逐条挂「」原句＋〔锚〕＋[S#]；差错性质与更正方法只认原句，重述金额逐字抄录、自算的标〔自算〕并写分子分母出处。Do NOT use for: 判断差错是否属舞弊或管理层故意、评价更正后报表是否可信、预测对股价或退市的影响、评级与目标价。Triggers: 会计差错 / 追溯调整 / 前期差错更正 / 重述 / 期初未分配利润"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -17,7 +17,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

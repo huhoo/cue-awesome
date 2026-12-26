@@ -4,7 +4,7 @@ slug: cue-cn-long-term-equity-investment-cn
 displayName: "长期股权投资·逐条挂源"
 summary: "长期股权投资逐条挂源：被投资单位明细、核算方法与分类、权益法确认损益、投资收益与分红、减值处置。"
 description: "给一份年报附注的长期股权投资一节，把五块读成每条都能回到原句的台账：按被投资单位列的期初期末与增减、子公司/合营/联营的划分与成本法权益法适用、权益法确认的投资损益与未实现损益抵消、投资收益与现金分红的对应、减值与处置；每格挂「」原句＋〔锚〕＋[S#]，分类与核算法只认原句，不按持股比例推。Do NOT use for: 判被投资单位值不值钱、投资能否收回、预测投资收益、建议追加或退出、对赌条款评价、对 EPS 与股价的影响、评级与目标价。Triggers: 长期股权投资 / 权益法 / 成本法 / 联营企业 / 合营企业"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -17,7 +17,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

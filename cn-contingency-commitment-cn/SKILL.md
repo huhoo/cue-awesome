@@ -4,7 +4,7 @@ slug: cue-cn-contingency-commitment-cn
 displayName: "或有事项与承诺事项·逐条挂源"
 summary: "或有事项与承诺事项逐条挂源：或有六类、承诺四类、预计负债与或有负债的区分、与日后事项和关联方担保的界线，判据只认原句。"
 description: "给一份财报，把附注里的或有事项与承诺事项读成每条都能回到原句的登记表：或有事项（未决诉讼与仲裁、对外担保、已贴现商业承兑票据、产品质量保证、重组义务、亏损合同）逐项的性质金额与不确定性说明、承诺事项（资本承诺、经营租赁承诺、投资承诺、大额合同承诺）逐项的内容金额与期限、确认预计负债还是仅作或有负债披露、与日后事项和关联方担保的界线，逐条挂「」原句＋〔锚〕＋[S#]；或有性质与预计／或有之分只认原句。Do NOT use for: 估算败诉概率或赔偿金额、判断违约或退市、评价偿债能力、评级与目标价。Triggers: 或有事项 / 承诺事项 / 预计负债 / 未决诉讼"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -17,7 +17,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

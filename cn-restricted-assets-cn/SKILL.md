@@ -4,7 +4,7 @@ slug: cue-cn-restricted-assets-cn
 displayName: "受限资产·抵押质押冻结逐项登记与可动用资金缺口"
 summary: "年报附注「所有权或使用权受到限制的资产」那一段的逐行登记：货币资金与非货币资产受限、受限原因与期限、对应负债，每个数挂原句与锚。"
 description: "把年报或半年报附注里「所有权或使用权受到限制的资产」那一段读成逐行可回到原句的登记表：受限资产概况、货币资金受限、非货币资产受限、受限原因与期限、与负债的对应。每个数照抄附注原句并挂〔锚：…〕[S#]，合计与分项、受限比例由机检现算。不重算可动用资金、不判断资产质量与偿债能力、不把受限金额当可动用金额、不给评级目标价。Do NOT use for: 判断偿债能力好坏、重算可动用货币资金、投资评级与目标价。Triggers: 受限资产 / 所有权受限 / 抵押质押 / 担保物 / 资产冻结 / 保证金存款"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - structured-note
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

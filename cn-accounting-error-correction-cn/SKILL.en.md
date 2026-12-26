@@ -4,7 +4,7 @@ slug: cue-cn-accounting-error-correction-cn
 displayName: "Prior-Period Error Correction · Every Line Sourced (前期会计差错更正)"
 summary: "Prior-period error correction, every figure sourced."
 description: "Reads a prior-period error correction into a sourced register: nature and discovery, correction method and basis, restated amounts by account and period, opening retained earnings and comparatives, and the policy/estimate line. Quotes only, no fraud calls. Triggers: accounting error/restatement."
-version: 0.1.0
+version: 0.1.1
 license: MIT
 tags: [accounting-error, retrospective-restatement, prior-period-error, restatement, retained-earnings]
 ---

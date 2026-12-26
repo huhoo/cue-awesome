@@ -1,5 +1,13 @@
 # 更新日志
 
+### 0.15.29 — 2026-12-26（Cue 入口换代：`references/cue-onboarding.md` 的数据侧指路改指统一入口；能力与判据零改动）
+- 改因：Cue 官方统一了接入面——结构化取数一律走统一入口 `cue_search`（统一 Cue MCP / `cue search` CLI），官方 `cue-data-mcp` 已自陈为迁移兼容名，且它那份 `references/setup.md` 自己第一行就写着「Legacy split connectors only. For new work use Cue」。本包 onboarding 页原本把「数据侧的额度与计费口径」指向那份 legacy 文档，读者照指路走到的是旧连接器的说明。
+- 改法：只改那一处指路句——「数据侧看 `cue-data-mcp/references/setup.md`」改成「数据侧看官方数据腿配置页 <https://cuecue.cn/hub#mcp>——数据快查一律走统一入口 `cue_search`，官方 `cue-data-mcp` 已降为迁移兼容名」。
+- **本包 frontmatter 的 `optionalSkills` 本来就不含 `cue-data-mcp`**（现值 `["cue-research", "cue-omni-reader", "cue-buddy", "book-translation-long-doc"]`），故**键值一枚未动、也没造新键**；本拍也**不加插入节**（本批是纯指路/键值换代）。
+- **该留的没删**：Omni 侧那句「Omni 看 `doctor`」原样保留；赠送额度那句「注册即送 500 积分，此后每天再 +10 积分」与「以服务端实时策略为权威」「live 值与上面不一致时报 live 值」整段一字未改；不许隐式 `latest`、装完跑 `doctor --json` 验证那两条照旧；下方「事实来源」清单未动。
+- 本版不改任何能力：内容阶梯、取料矩阵、机检与全部夹具照旧；`scripts/` 一字未动。
+- 号序与槽位：0.15.30 → 0.15.29（指路换代＝面文变更，非能力变更）；`scripts/` 内旧版号命中实测 0。
+
 ### 0.15.28 — 2026-10-24（首屏对齐渠道卡面：需重排前 160——能力句与一条边界句落进前 160，机检内部细节与 CLI flag 串移出首屏）
 - 改因：对齐渠道首屏（前 160 字符是卡面上读者先看到的那一眼）。不是渠道要求，也不动判据——包内机检、README 两面与本包其它面一字未动。
 - 换了什么形：「后接版面与编辑定位两道脚本门禁（查定位落地、字数、读者动作、句长、自填 taboo 词表与术语密度）」整段移到串尾；「仿写参考样式只学语气、不编事实。」因此进到第 71 字，成为首屏里的边界句。

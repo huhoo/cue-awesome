@@ -1,5 +1,13 @@
 # 变更记录
 
+### 0.1.1 — 2026-12-26（Cue 入口换代：装法与可选依赖统一走 `cue-cli`；通道节不变、能力与判据零改动）
+- 改因：Cue 官方统一了接入面——结构化取数一律走统一入口 `cue_search`（统一 Cue MCP / `cue search` CLI），官方 `cue-data-mcp` 已自陈为迁移兼容名（其技能面原文：This compatibility name helps existing users migrate. Use the `cue-cli` Skill for new integrations）。本包 frontmatter 把可选数据腿写成 `cue-data-mcp`，宿主按声明装载时会给读者推一枚已降级的名字。
+- 改法：技能面 `recommendedSkills` 去掉 `cue-data-mcp`、加 `cue-cli`（**键里只有两枚，换完仍是两枚**，键名不动）；一处——技能面 frontmatter 那枚。
+- **本拍不插入节**：本包既有「数据通道／发现先行」节已含 `mcp-catalog` → `routing` → `tools/list` 的发现流程，键值换代后读者照既有节走统一入口即可，故**通道节一字未动**。
+- **该留的没删**：既有数据通道／发现先行节整节原样保留；各枚的取数纪律、输出契约名目、`[待人工]` 边界、合规红线与机检判据全部照旧；官方配置页 URL 一枚未动。
+- 本版不改任何能力：管线、机检判据、红线与快速流程全部照旧；`scripts/` 一字未动。
+- 号序与槽位：0.1.2 → 0.1.1（入口换代＝元数据变更，非能力变更）；`scripts/` 内旧版号命中实测 0。
+
 ### 0.1.0 — 2026-11-13（新建：或有事项与承诺事项的逐条挂源）
 
 首版。或有事项与承诺事项这一块在我方在架件里原本是零覆盖（现读 `grep -rn '或有事项\|承诺事项\|预计负债\|未决诉讼' cue-awesome/*/SKILL.md` → 只在 `cn-earnings-note`／`ic-memo-cn`／`cn-earnings-forecast-cn` 里各出现一次「或有」，都是当六项清单里的一项带过，没有一枚件专做这一类）。选题依据：15:10 现测 ClawHub 检索，`或有事项`／`承诺事项`／`承诺及或有`／`期后事项`／`资产负债表日后` 五个词全部 n=0。位置空着。

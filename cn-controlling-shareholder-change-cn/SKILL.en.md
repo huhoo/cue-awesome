@@ -4,7 +4,7 @@ slug: cue-cn-controlling-shareholder-change-cn
 displayName: "实控人变更与要约收购·逐条挂源"
 summary: "Control-change card: eight anchored items; ratios never self-computed."
 description: "A-share control change: transfer, voting delegation, tender offer, judicial auction, inheritance. Eight items anchored to filing sentences; consideration never multiplied, premium never computed. Do NOT use for: bull/bear calls, next-move guesses, ratings. Triggers: 实控人变更 / 控制权变更 / 要约收购 / 协议转让"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -17,7 +17,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

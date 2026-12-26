@@ -4,7 +4,7 @@ slug: cue-cn-employee-benefits-cn
 displayName: "应付职工薪酬·离职后福利与辞退福利"
 summary: "把附注「应付职工薪酬」那一段读成逐行登记表：四数滚动、短期薪酬明细、两类离职后福利计划、辞退福利，每数挂原句与锚。"
 description: "把年报附注里「应付职工薪酬」那一段读成逐行可回到原句的登记表：概况的四数滚动（期初＋本期增加−本期减少＝期末）、短期薪酬明细、离职后福利（设定提存计划与设定受益计划必须分列，后者还须有折现率与精算利得／损失）、辞退福利与其他长期福利。每个数照抄附注原句并挂〔锚：…〕[S#]，四数恒等由机检现算。不判断薪酬水平高低、不评价人员结构、不预测以后期间的人工成本、不给评级目标价。Do NOT use for: 判断薪酬是否合理／偏高偏低、预测未来人工成本、裁员降薪方案设计、投资评级与目标价。Triggers: 应付职工薪酬 / 离职后福利 / 设定受益计划 / 设定提存计划 / 辞退福利 / 精算利得"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - structured-note
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -108,7 +108,7 @@ AI 整理初稿 ｜ 请回原文核对 ｜ 不构成投资建议
 ## 数据通道
 
 零网络、纯标准库、单文件。输入就是用户直供的附注文本，本件不联网取数、不缓存、不上传。
-`CUE_API_KEY` 是**可选**的：带上才走 `cue-data-mcp`／`cue-omni-reader` 那条取证腿去取原文，
+`CUE_API_KEY` 是**可选**的：带上才走 `cue-cli`／`cue-omni-reader` 那条取证腿去取原文，
 缺位时只把用户贴进来的附注排版成上面那张登记表——**形状一样，数只能来自用户**。
 
 ## 快速开始

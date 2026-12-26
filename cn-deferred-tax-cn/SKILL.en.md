@@ -4,7 +4,7 @@ slug: cue-cn-deferred-tax-cn
 displayName: "Deferred Tax · Every Line Sourced (递延所得税)"
 summary: "Deferred tax, every line sourced."
 description: "Deferred tax, every line sourced: DTA/DTL by project with opening, movement and closing; gross DTA/DTL, the offset and the net each on its own line; unrecognised losses with expiry; the tax reconciliation; rates and entity basis. No offsetting, no default rate. Triggers: deferred tax"
-version: 0.1.0
+version: 0.1.1
 license: MIT
 tags: [deferred-tax, tax-loss, income-tax, temporary-difference, tax-rate]
 ---

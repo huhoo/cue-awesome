@@ -4,7 +4,7 @@ slug: cue-cn-long-term-equity-investment-cn
 displayName: "Long-Term Equity Investment · Every Figure Sourced (长期股权投资)"
 summary: "Long-term equity investment, every figure sourced."
 description: "Reads the long-term equity investment note into a sourced register: per-investee detail, subsidiary/joint-venture/associate split, cost or equity method as disclosed, equity-method profit, investment income vs dividends, impairment, disposals. Triggers: long-term equity investment / equity method"
-version: 0.1.0
+version: 0.1.1
 license: MIT
 tags: [long-term-equity-investment, equity-method, cost-method, associate, joint-venture]
 ---

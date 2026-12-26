@@ -4,7 +4,7 @@ slug: cue-cn-expected-credit-loss-cn
 displayName: "预期信用损失·三阶段与两条计提路径逐条挂源"
 summary: "年报附注预期信用损失那一段的逐行登记：三阶段划分、组合计提、单项计提、前瞻性信息，每个数挂原句与锚。"
 description: "把年报或半年报附注里预期信用损失（金融工具减值准备计提方法）那一段读成逐行可回到原句的登记表：预期信用损失概况、三阶段划分、组合计提、单项计提、前瞻性信息与账龄依据。每个数照抄附注原句并挂〔锚：…〕[S#]，计提比例与滚动轧差由机检现算。不重算损失率、不判断计提是否充分、不给评级目标价、不按逾期天数自行推断阶段。Do NOT use for: 判断计提是否充分或不足、投资评级与目标价、按逾期天数重排三阶段。Triggers: 预期信用损失 / 信用减值损失 / 损失准备 / 三阶段划分 / 组合计提 / 单项计提 / 前瞻性信息"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - structured-note
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

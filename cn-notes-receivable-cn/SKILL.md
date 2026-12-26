@@ -4,7 +4,7 @@ slug: cue-cn-notes-receivable-cn
 displayName: "应收应付票据·逐条挂源"
 summary: "应收应付票据逐条挂源：分类、余额与坏账准备、背书贴现、到期托收，缺的就点名。"
 description: "给一份财报，把应收票据与应付票据读成每条都能回到原句的登记表：分类（银行承兑／商业承兑）、期末余额与坏账准备、已背书与已贴现未到期、终止确认与否、到期托收与拒付，逐条挂「」原句＋〔锚〕＋[S#]；分类与终止确认只认原句，贴现利息须来自原句或标〔自算〕并写口径。Do NOT use for: 判票据真伪、判承兑人信用、预测兑付风险、评级与目标价、代算贴现金额。Triggers: 应收票据 / 应付票据 / 票据背书 / 票据贴现 / 终止确认"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -17,7 +17,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

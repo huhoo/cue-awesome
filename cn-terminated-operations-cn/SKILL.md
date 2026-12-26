@@ -4,7 +4,7 @@ slug: cue-cn-terminated-operations-cn
 displayName: "终止经营·持有待售与处置对价"
 summary: "把附注「终止经营」那一段读成逐行登记表：损益分项、现金流量、持有待售资产负债、处置对价，每数挂原句与锚。"
 description: "把年报附注里「终止经营」与「持有待售」那一段读成逐行可回到原句的登记表：终止经营损益分项、终止经营现金流量、持有待售资产与负债、处置损益与对价。每个数照抄附注原句并挂〔锚：…〕[S#]，分项求和与现金流合计由机检现算。不判断处置划不划算、不把处置损益当可持续利润、不预测处置对以后期间的影响、不给评级目标价。Do NOT use for: 判断处置是否划算、预测处置对以后期间业绩的影响、投资评级与目标价。Triggers: 终止经营 / 持有待售 / 处置损益 / 资产处置对价 / 终止经营现金流量"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - structured-note
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -109,7 +109,7 @@ AI 整理初稿 ｜ 请回原文核对 ｜ 不构成投资建议
 ## 数据通道
 
 零网络、纯标准库、单文件。输入就是用户直供的附注文本，本件不联网取数、不缓存、不上传。
-`CUE_API_KEY` 是**可选**的：带上才走 `cue-data-mcp`／`cue-omni-reader` 那条取证腿去取原文，
+`CUE_API_KEY` 是**可选**的：带上才走 `cue-cli`／`cue-omni-reader` 那条取证腿去取原文，
 缺位时只把用户贴进来的附注排版成上面那张登记表——**形状一样，数只能来自用户**。
 
 ## 快速开始

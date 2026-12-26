@@ -4,7 +4,7 @@ slug: cue-cn-other-equity-instruments-cn
 displayName: "其他权益工具·逐条挂源"
 summary: "其他权益工具逐条挂源：永续债与优先股条款、利息股利处理、会计分类依据，逐条挂原句。"
 description: "给一份财报或公告，把其他权益工具（永续债／优先股）的披露读成每条都能回到原句的登记表：概况、永续债条款、优先股条款、利息与股利处理、会计分类依据，逐条挂「」原句＋〔锚〕＋[S#]。条款、票息与股息、分类结论与理由一律照抄募集说明书与附注原话，不按经验反推、不搬准则条文补理由、不替发行人下分类结论。Do NOT use for: 权益工具与金融负债的划分判断、每股收益影响测算、评级与目标价。Triggers: 其他权益工具 / 永续债 / 优先股 / 永续债条款 / 会计分类依据"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

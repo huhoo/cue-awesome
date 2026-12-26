@@ -4,7 +4,7 @@ slug: cue-cn-morning-brief
 displayName: "晨会纪要·数据槽与覆盖率（盘前早报）"
 summary: "Pre-market CN morning brief: eight anchored slots, coverage self-checked."
 description: "Pre-market A-share morning brief: five market slots plus three instrument slots, each anchored to a source and retrieval date; the header declares filled-over-total and reconciles it against the slot table; gaps named both ways; judgement stays human. Triggers: 晨会纪要 / 盘前早报 / 隔夜要闻 / 盘前数据槽 / 解禁与披露"
-version: "0.1.3"
+version: "0.1.4"
 license: MIT
 consumes:
   - parsed-doc
@@ -17,7 +17,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

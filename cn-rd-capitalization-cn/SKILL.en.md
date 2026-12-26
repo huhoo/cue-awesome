@@ -4,7 +4,7 @@ slug: cue-cn-rd-capitalization-cn
 displayName: "R&D Capitalization · Every Figure Sourced (研发支出资本化)"
 summary: "R&D capitalization, every figure sourced."
 description: "Reads R&D capitalization disclosure into a source-linked register: total R&D spend with capitalized and expensed amounts, movement in development expenditure, the research/development split, the five capitalization criteria as written, and amortisation. Triggers: R&D capitalization"
-version: 0.1.0
+version: 0.1.1
 license: MIT
 tags: [rd-capitalization, development-expenditure, capitalization-rate, research-phase, intangible-amortisation]
 ---

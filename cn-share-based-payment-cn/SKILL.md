@@ -4,7 +4,7 @@ slug: cue-cn-share-based-payment-cn
 displayName: "股份支付登记（权益结算／现金结算／等待期摊销）"
 summary: "把附注「股份支付」那一段读成逐行登记表：两类计量、等待期摊销、可行权数量变动，每数挂原句与锚；两类费用之和与数量四数恒等由机检现算。"
 description: "把年报附注里「股份支付」那一段读成逐行可回到原句的登记表：权益结算与现金结算两类计量、等待期内费用摊销与剩余等待期费用、可行权数量期初到期末的变动。每个数照抄附注原句并挂〔锚：…〕[S#]，两类费用之和比对披露合计、可行权数量四数恒等由机检现算。不判断激励方案是否合理、不预测费用对以后期间业绩的影响、不把股份支付费用当可比的经常性损益、不给评级目标价。Do NOT use for: 判断激励方案是否合理、预测对以后期间业绩的影响、投资评级与目标价。Triggers: 股份支付 / 权益结算 / 现金结算 / 限制性股票 / 股票期权 / 等待期摊销 / 可行权数量"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - structured-note
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -109,7 +109,7 @@ AI 整理初稿 ｜ 请回原文核对 ｜ 不构成投资建议
 ## 数据通道
 
 零网络、纯标准库、单文件。输入就是用户直供的附注文本，本件不联网取数、不缓存、不上传。
-`CUE_API_KEY` 是**可选**的：带上才走 `cue-data-mcp`／`cue-omni-reader` 那条取证腿去取原文，
+`CUE_API_KEY` 是**可选**的：带上才走 `cue-cli`／`cue-omni-reader` 那条取证腿去取原文，
 缺位时只把用户贴进来的附注排版成上面那张登记表——**形状一样，数只能来自用户**。
 
 ## 快速开始

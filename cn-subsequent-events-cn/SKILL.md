@@ -4,7 +4,7 @@ slug: cue-cn-subsequent-events-cn
 displayName: "资产负债表日后事项·逐条挂源"
 summary: "资产负债表日后事项逐条挂源：事项概况、调整与非调整、报表影响、持续经营与审计意见。"
 description: "给一份财报或公告，把资产负债表日后事项读成每条都能回到原句的登记表：日后事项概况、调整事项、非调整事项、对财务报表的影响、持续经营与审计意见，逐条挂「」原句＋〔锚〕＋[S#]。调整事项与非调整事项只认披露原句，两者会计处理相反；影响金额照抄原句，本件不自算。Do NOT use for: 买卖建议、损益预测、评级与目标价、事项性质的推断。Triggers: 日后事项 / 期后事项 / 调整事项 / 非调整事项 / 资产负债表日后事项"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - parsed-doc
@@ -19,7 +19,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

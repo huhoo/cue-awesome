@@ -4,7 +4,7 @@ slug: cue-cn-share-pledge-tracker
 displayName: "股权质押与解押跟踪·逐条挂源"
 summary: "把同一股东的多次质押与解押按时间串成余额变化，每笔挂公告原句与锚，比例只认公告写的。"
 description: "A股股权质押与解押跨期跟踪：把同一股东的多笔质押、解押公告串成一条余额变化线，每笔登记出质人、质权人、股数、占所持比例、占总股本比例、质押期间，累计与剩余写成前值→后值，每笔挂公告原句与锚；公告没写的逐笔写未取到，比例只认公告原句、不自己拿股数除。Do NOT use for: 平仓风险判断、质押比例高低评价、股价影响预测、评级目标价、买卖建议。Triggers: 股权质押 / 解押 / 质押比例 / 质押余额变化"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes: []
 inputs:
@@ -16,7 +16,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false

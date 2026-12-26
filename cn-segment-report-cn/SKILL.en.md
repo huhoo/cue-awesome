@@ -4,7 +4,7 @@ slug: cue-cn-segment-report-cn
 displayName: "Segment Reporting · Every Figure Sourced (分部报告)"
 summary: "Segment reporting, every figure sourced."
 description: "Reads segment disclosure into a register where every line carries a quote and an anchor: reportable segments, segment revenue and profit, segment assets and liabilities, inter-segment transactions, and the reconciliation to consolidated statements. Triggers: segment reporting / operating segment"
-version: 0.1.0
+version: 0.1.1
 license: MIT
 tags: [segment-reporting, operating-segment, reportable-segment, segment-profit, reconciliation]
 ---

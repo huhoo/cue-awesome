@@ -4,7 +4,7 @@ slug: cue-cn-contingency-commitment-cn
 displayName: "Contingencies & Commitments · Every Line Sourced (或有事项与承诺事项)"
 summary: "Contingencies and commitments, every line sourced."
 description: "Contingencies and commitments, every line sourced: litigation, guarantees, discounted notes, warranties, restructuring and onerous contracts; capital, lease and investment commitments; provision versus contingent liability; the related-party line. No outcome calls. Triggers: contingency/commitment"
-version: 0.1.0
+version: 0.1.1
 license: MIT
 tags: [contingency, commitment, provision, litigation, guarantee]
 ---
