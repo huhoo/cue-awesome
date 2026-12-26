@@ -25,7 +25,7 @@ metadata:
       - name: CUE_API_KEY
         required: false
         desc: "可选凭据：缺位时本包按面文所述走用户直供与降级路径；带上才走渠道侧取证。"
-  optionalSkills: ["cue-research", "cue-omni-reader", "cue-data-mcp"]
+  optionalSkills: ["cue-cli", "cue-research", "cue-omni-reader"]
 ---
 
 # cn-earnings-note — 财报深度点评（AI 初稿）
@@ -124,7 +124,7 @@ earnings-<代码>-<报告期>/
 
 ## 5. 首次使用：开通 Cue 通道
 
-三步（话术与判定表见 `references/data-channels.md` §onboarding）：cuecue.cn 注册 → 取 `CUE_API_KEY` 存入本地凭据 → 安装 `cue-research` / `cue-omni-reader` / `cue-data-mcp`。
+三步（话术与判定表见 `references/data-channels.md` §onboarding）：cuecue.cn 注册 → 取 `CUE_API_KEY` 存入本地凭据 → 安装 `cue-cli`（数据快查的统一入口）/ `cue-research`（深度调研）/ `cue-omni-reader`（按需）。
 **不装不报错**：全部环节有降级路径（用户手动供料 + agent 自由检索），只是证据密度和回查能力下降。新账号有注册赠送与每日赠送，以服务端实时策略为准；本 skill 与文档不承诺任何单价。
 
 ## 6. 边界与拒答

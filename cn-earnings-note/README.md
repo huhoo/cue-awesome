@@ -44,9 +44,9 @@
 
 1. 注册 <https://cuecue.cn>（新账号注册送 500 积分、每日 10 积分，以服务端为准）；
 2. 在 <https://cuecue.cn/hub/api-key> 取 `CUE_API_KEY` 存入本地凭据——**不要贴进聊天**，agent 不经手密钥；
-3. 安装本件取证用到的三枚 skill：`cue-research`／`cue-omni-reader`／`cue-data-mcp`（本件 frontmatter 的可选依赖里已列出这三枚名，宿主按声明装载时看得到）——装哪几枚按你要跑的腿定：只解析原文就装 `cue-omni-reader`，要结构化披露加 `cue-data-mcp`，要横向深研加 `cue-research`。这三枚由 Cue 官方技能集合（sensedeal）发布，一条命令两种写法：
+3. 安装本件取证用到的三枚 skill：`cue-cli`／`cue-research`／`cue-omni-reader`（本件 frontmatter 的可选依赖里已列出这三枚名，宿主按声明装载时看得到）——装哪几枚按你要跑的腿定：要结构化取数装 `cue-cli`（数据快查的统一入口），只解析原文就装 `cue-omni-reader`，要横向深研加 `cue-research`。这三枚由 Cue 官方技能集合（sensedeal）发布，一条命令两种写法：
    - 整套：`npx skills add sensedeal/cue-skills`（它会列出该集合公开的各枚 skill，按提示挑要装的）；
-   - 单装：`npx skills add sensedeal/cue-skills --skill cue-research`，把末尾那枚名字换成 `cue-omni-reader` 或 `cue-data-mcp` 就只装那一枚。
+   - 单装：`npx skills add sensedeal/cue-skills --skill cue-cli`，把末尾那枚名字换成 `cue-omni-reader` 或 `cue-research` 就只装那一枚。
 
    装完把三层分开自查，它们互不等价：**装好 skill ≠ 已配凭据 ≠ 通道已连**。
    - 装好＝你这一侧重新列一次已安装 skill，清单里能看到上一步那几枚的名字（这只证明文件到位，不证明取到数）；
@@ -82,7 +82,7 @@
 ## 四、依赖声明
 
 - `python3`：仅门禁脚本 `scripts/check_note.py` 需要，纯标准库、零网络。
-- `cue-research` / `cue-omni-reader` / `cue-data-mcp`：frontmatter 里是 `optionalSkills`——**不装不报错**，代价是证据密度与逐数回查那一层整块缺位（缺的是通道取证腿，不是排版）；对应降级见 `references/data-channels.md` §5 判定表。
+- `cue-cli` / `cue-research` / `cue-omni-reader`：frontmatter 里是 `optionalSkills`——**不装不报错**，代价是证据密度与逐数回查那一层整块缺位（缺的是通道取证腿，不是排版）；对应降级见 `references/data-channels.md` §5 判定表。
 - 无其他运行时依赖；素材解析走 omni 通道（本地文件需其 Bridge 与最小目录授权，装/扩权前会先问你）。
 
 ## 五、包里有什么

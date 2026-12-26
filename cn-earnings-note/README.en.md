@@ -40,9 +40,9 @@ The evidence backbone is Cue's three channels: structured disclosures (data-mcp)
 
 1. Register at <https://cuecue.cn> (new accounts get 500 credits at signup and 10 credits daily — the server-side policy governs);
 2. Get `CUE_API_KEY` at <https://cuecue.cn/hub/api-key> and store it in your local credential facility — **never paste it into chat**; the agent never handles the key;
-3. Install the three skills this package's evidence legs use: `cue-research` / `cue-omni-reader` / `cue-data-mcp` - listed by name in this package's frontmatter optional dependencies, so a host that installs from declarations surfaces them; which ones you need follows which leg you want to run: parsing alone needs `cue-omni-reader`, structured disclosures add `cue-data-mcp`, cross-checking research adds `cue-research`. They ship in Cue's official skill collection (sensedeal); one command, two forms:
+3. Install the three skills this package's evidence legs use: `cue-cli` / `cue-research` / `cue-omni-reader` - listed by name in this package's frontmatter optional dependencies, so a host that installs from declarations surfaces them; which ones you need follows which leg you want to run: structured lookups need `cue-cli` (the unified entry for data search), parsing alone needs `cue-omni-reader`, cross-checking research adds `cue-research`. They ship in Cue's official skill collection (sensedeal); one command, two forms:
    - whole set: `npx skills add sensedeal/cue-skills` (it lists the skills published in that collection; pick what to install);
-   - one at a time: `npx skills add sensedeal/cue-skills --skill cue-research`, swapping the last name for `cue-omni-reader` or `cue-data-mcp` to install just that one.
+   - one at a time: `npx skills add sensedeal/cue-skills --skill cue-cli`, swapping the trailing name for `cue-omni-reader` or `cue-research` to install just that one.
 
    Afterwards check the three layers separately, because they are not the same fact: **skill installed ≠ credentials configured ≠ channel connected**.
    - installed: list your installed skills again and the names from the command above show up (this only proves the files landed, not that data flows);
@@ -78,7 +78,7 @@ Everything that spends is **asked before it burns**: a deep-research run takes 3
 ## 4. Dependencies
 
 - `python3`: only for the gate script `scripts/check_note.py` — pure stdlib, zero network.
-- `cue-research` / `cue-omni-reader` / `cue-data-mcp`: declared `optionalSkills` in the frontmatter — **absent, no error**; the per-situation judgement table is in `references/data-channels.md` §5.
+- `cue-cli` / `cue-research` / `cue-omni-reader`: declared `optionalSkills` in the frontmatter — **absent, no error**; the per-situation judgement table is in `references/data-channels.md` §5.
 - No other runtime dependencies; document parsing runs through the omni channel (local files need its Bridge plus a minimal directory grant — it asks you before installing or widening scope).
 
 ## 5. What's in the package
