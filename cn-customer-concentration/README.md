@@ -27,7 +27,7 @@
 
 **装本件自己（主路）**：`npx skills add huhoo/cue-awesome --skill cn-customer-concentration`——这条只装本包；装完在你这一侧重列一次已安装 skill，清单里看得到 `cn-customer-concentration` 这个名字才算文件到位。没有 CLI 环境时的兜底是把本目录整个放进宿主支持的 skills 目录（`~/.workbuddy/skills/`）。
 
-本件的取证腿是两枚可选辅助：`cue-data-mcp`（公告与年报的定位，走数据腿）与 `cue-omni-reader`（把 PDF／网页转成可摘的文本，走解析腿）。通道侧的实连走这条正路：
+本件的取证腿是两枚可选辅助：`cue-cli`（公告与年报的定位，走数据腿的统一入口 `cue_search`）与 `cue-omni-reader`（把 PDF／网页转成可摘的文本，走解析腿）。数据腿一律走统一入口 `cue_search`（官方已把 `cue-data-mcp` 降为迁移兼容名）；统一入口答不出的标「未检索到」，不换通道碰运气重发。通道侧的实连走这条正路：
 
 ```bash
 CATALOG="https://cuecue.cn/api/mcp-catalog"

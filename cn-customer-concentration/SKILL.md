@@ -4,7 +4,7 @@ slug: cue-cn-customer-concentration
 displayName: "客户集中度与依赖风险·逐条挂源"
 summary: "给一家公司拉跨期客户集中度台账：分期合计、单客户占比、关联与依赖事实，每条带期间、带口径、挂 [S#]；匿名客户不替它点名，缺的逐条写未取到。"
 description: "客户集中度与依赖风险台账：输入一家公司＋一批披露材料（年报／募集说明书／问询回复／公告），产出六节台账——集中度一句话、分期集中度、单客户明细、关联与依赖事实、未取到与口径、来源。数据行须同时带期间与口径并挂 [S#]：不带期间是孤数，不带口径是不可比数。匿名客户不得替它点名；单客户之和不得大于同期合计。Do NOT use for: 客户质量与风险大小判断（一律 [待人工]）、评级与目标价、读单份招股书（走 prospectus-digest-cn）、画产业链（走 cn-supply-chain-map）。Triggers: 客户集中度 / 大客户依赖 / 前五大客户 / 单一客户风险"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - structured-note
@@ -106,7 +106,22 @@ metadata:
 
 ## 六、通道（数据腿与解析腿）
 
-本件的取证腿是两枚可选辅助：`cue-data-mcp`（年报与募集说明书的定位）与 `cue-omni-reader`（PDF／网页转成可摘的文本）。通道侧的实连走这条正路——目录入口只在此处赋一次，域 id 与 routing url 现取现用，不把域名或路径抄死：
+### 六.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的数据腿整条改走统一入口，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条 `mcp-catalog` → 域 id 与 `routing` 现取现用 → `tools/list` 握手的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发。
+
+本件的取证腿是两枚可选辅助：`cue-cli`（年报与募集说明书的定位，走统一入口 `cue_search`）与 `cue-omni-reader`（PDF／网页转成可摘的文本）。数据腿一律走统一入口 `cue_search`（官方已把 `cue-data-mcp` 降为迁移兼容名）；统一入口答不出的标「未检索到」，不换通道碰运气重发。通道侧的实连走这条正路——目录入口只在此处赋一次，域 id 与 routing url 现取现用，不把域名或路径抄死：
 
 ```bash
 CATALOG="https://cuecue.cn/api/mcp-catalog"

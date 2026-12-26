@@ -4,7 +4,7 @@ slug: cue-cn-supply-chain-map
 displayName: "产业链上下游图谱·逐条挂源"
 summary: "给一个行业或一家公司，把上游中游下游三层列出来，每个环节点名代表公司与其在链条里的位置，每条挂源，没查到的逐条写「未取到」。"
 description: "给一个行业或一家公司，把上游（原材料/零部件/设备）、中游（制造/集成）、下游（渠道/终端）三层列出来，每个环节点名代表公司与其在链条里的位置，每条挂 [S#] 与来源；链条上没查到的环节逐条写「未取到」，不补常识。不判景气、不判好坏、不选股。Do NOT use for: 行业景气度判断（走 sector-overview）、个股评级与目标价、买卖与时机建议、单份公告速读。Triggers: 产业链 / 上下游 / 供应链图谱 / 谁给谁供货 / 环节代表公司"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes:
   - industry-material-pack
@@ -95,6 +95,21 @@ metadata:
 **红线里那条收窄（写进件内，防后人放宽）**：裸「受益」不收——「受益于硅料降价」是因果陈述，不是推荐；只收「受益标的／受益股」这种把公司当推荐对象的形。裸「关注」不收，只收「值得关注／建议关注／推荐关注」。runner 档⑤ 的「事实陈述不误红」与「推荐词必红」成对钉住这个收窄的两个方向。
 
 ## 四、零通道骨架
+
+### 四.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件面文里不点名任何一枚取证 skill，故本节只声明通道口径，不改任何既有句：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | `mcp-catalog` → 域 id 与 `routing` 现取现用 → `tools/list` 那一路**原样保留** | 仅在统一入口明确返回「未检索到」且需要域内 `tools/list` 级精细控制时才走；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发。
 
 `python3 -B scripts/make_outline.py --sources 材料.jsonl --out 我的骨架.md` 把材料清单排成一张待填骨架：三层各留一行「代表公司：未取到」的待填位，第五节逐条点名，链条一句话留占位。
 

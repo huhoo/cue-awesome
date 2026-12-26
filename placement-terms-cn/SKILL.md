@@ -4,7 +4,7 @@ slug: cue-placement-terms-cn
 displayName: "定增条款"
 summary: "把一份A股定增方案拆成十项条款逐字卡：每项挂原句与锚，缺的点名未检索到，摊薄与值不值一律待人工。"
 description: "A股定增／再融资条款速读：输入一份定增方案公告（正文、PDF 或披露页定位），产出十项条款逐字卡——发行方式、定价基准日、发行价或价格下限、发行数量与募资上限、发行对象与认购方式、限售期、募集资金用途、摊薄与回报测算、业绩承诺与补偿、审批链条与当前节点——每项挂原句＋锚，缺的那项点名「未检索到」。摊薄影响、参与值不值、审批何时走完一律挂 [待人工]，不预测、不代答。Do NOT use for: 投资建议或参与决策、未检索到的条款编造或补全、收益与风险承诺。Triggers: 定增条款 / 定增方案拆解 / 发行价格下限 / 锁定期 / 摊薄测算 / 审批到哪一步"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 inputs:
   - placement-announcement
@@ -16,7 +16,7 @@ metadata:
     requires:
       bins: ["python3"]
       # 「可选」只表示「不装也能按用户直供的原文出卡」，不表示「默认不用」：装上才走渠道侧取原文与附件解析
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -55,6 +55,22 @@ tags: [定增, 条款, A股, 再融资, 逐字卡]
 5. **待人工**：摊薄对存量股东的影响、参与是否划算、审批还剩多久、锁定期满后的供给压力——全部挂 `[待人工]`，本件不代答。
 
 ## 4. 数据通道（以 live catalog 现值为准）
+
+### 4.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的原文清单腿按下表执行，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条「匿名 `mcp-catalog` 取 live 域清单与 `routing` → 带 `Authorization: Bearer` 发 `tools/list`」的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发——本节下面那条「本件不承诺实时性」照旧成立
+
 - 发现先行：匿名 `GET https://cuecue.cn/api/mcp-catalog` 取 live 域清单与 `routing`，披露与公告相关域按现值取，**不硬编码工具名与工具数**；连上之后带 `Authorization: Bearer` 发 `tools/list`，以现场返回为准；
 - 原文腿：条款所在披露文件先取清单与定位（逐域 live 现值），本件不承诺实时性；
 - 解析腿：募集说明书与长附件的正文交解析通道（大纲→按节取用；计费与可用性以服务端返回为准），本件只在「条款落在附件里」时发起，不默认全量解析；

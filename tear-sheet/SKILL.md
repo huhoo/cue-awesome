@@ -2,7 +2,7 @@
 name: tear-sheet
 displayName: 公司一页纸
 slug: cue-tear-sheet
-version: "0.1.22"
+version: "0.1.23"
 summary: "公司一页纸：五段形制机检钉死顺序——近四期双口径、事件≤4、风险1-3 只写直查命中，观点区三行 [待人工] 留白。"
 description: "给你一家公司（名或代码），产出一页速览五段：身份三行（主营句取披露原文、禁自造简介）；近四期速览（营收/归母/扣非/经营现金流，累计+单季双口径带标签）；在场事件 ≤4 条（先过入类第一闸：明确披露日期或 statute 锚内条件可判）；风险 1–3 条仅收直查命中，无命中必写固定句「直查面内未命中≠无敞口」；观点区 [待人工] 空三行、一字不代填。默认零深研：有深研诉求即标注「深研未发起」转姊妹件，不中途发起。适合：初次接触一家公司、会前速备。不适合：深度尽调（转 dd-checklist）、投资意见。 Do NOT use for: investment advice."
 tags: [投研, 一页纸, A股, 回客件]
@@ -23,7 +23,7 @@ metadata:
       - name: CUE_API_KEY
         required: false
         desc: "可选凭据：本包的页面生成本身不直接读这枚变量（现读：包内代码级引用 0 枚件）；它属于伴生渠道的凭据，缺位时按 README 所述走用户直供。"
-  optionalSkills: ["cue-data-mcp", "cue-omni-reader"]
+  optionalSkills: ["cue-cli", "cue-omni-reader"]
 ---
 
 # tear-sheet — 公司一页纸（AI 初稿）
@@ -57,6 +57,21 @@ metadata:
 **页眉三声明（缺任一 FAIL）**：生成 asof / 数据截止日 / 本次通道用量声明（如「research 0 次·omni 1 次·data-mcp 9 次」）。
 
 ## 3. 通道与成本纪律
+
+### 3.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的取证以结构化直查为主，故那一腿整条走统一入口，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条 `mcp-catalog` → 域 id 与 `routing` 现取现用 → `tools/list` 握手的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发。
 
 - `data-mcp` 直查为主（工具与入参 schema 一律当场发现，域清单与工具面以 catalog 现值为准，本文不抄）；
 - **默认 0 次 cue-research**——一页纸的成立不以深研为前提；需要深研的诉求出现时，降级标注「深研未发起」并指路姊妹件，**不中途烧**；

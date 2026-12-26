@@ -73,7 +73,7 @@ allowed, "traces back" becomes "can be computed", and those are two different th
 
 ## Channel
 
-Two optional supporting legs: `cue-data-mcp` (locating annual reports and acquisition announcements)
+Two optional supporting legs: `cue-cli` (locating annual reports and acquisition announcements) The data leg always goes through the unified `cue_search` entry (official `cue-data-mcp` is now a migration-compatibility name); when the unified entry cannot answer, mark "not found" instead of switching channels and hoping for a hit.
 and `cue-omni-reader` (PDF / web to extractable text). Live connection uses the `tools/list`
 handshake with domain id and routing url resolved at run time, never hard-coded.
 

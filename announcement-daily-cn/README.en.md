@@ -43,9 +43,9 @@ This skill has two evidence legs: **list retrieval** (filing titles and disclosu
 
 1. Register at <https://cuecue.cn>;
 2. Get `CUE_API_KEY` at <https://cuecue.cn/hub/api-key> and keep it in local credentials — **never paste it into chat**; the agent does not handle keys;
-3. Install the two skills: `cue-data-mcp` for the retrieval leg, `cue-omni-reader` for the parsing leg. One command, two ways to write it:
+3. Install the two skills: `cue-cli` for the retrieval leg (the unified entry for data lookup is `cue_search`), `cue-omni-reader` for the parsing leg. One command, two ways to write it: The data leg always goes through the unified `cue_search` entry (official `cue-data-mcp` is now a migration-compatibility name); when the unified entry cannot answer, mark "not found" instead of switching channels and hoping for a hit.
    - whole set: `npx skills add sensedeal/cue-skills` (it lists the skills that set publishes, pick what you want);
-   - one at a time: `npx skills add sensedeal/cue-skills --skill cue-data-mcp` (swap the trailing name for `cue-omni-reader` to install that one instead).
+   - one at a time: `npx skills add sensedeal/cue-skills --skill cue-cli` (swap the trailing name for `cue-omni-reader` to install that one instead).
 
 Pointers only, no duplicated setup steps: retrieval runs on the data leg, its official configuration page is <https://cuecue.cn/hub#mcp>; filing text and long documents run on the parsing leg, its official configuration page is <https://cuecue.cn/hub/omni-reader>; the key comes from <https://cuecue.cn/hub/api-key>.
 

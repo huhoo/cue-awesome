@@ -4,7 +4,7 @@ slug: cue-cn-goodwill-impairment-risk
 displayName: "Goodwill Impairment Risk Ledger"
 summary: "Extract goodwill items into an eight-section ledger, each traced to its source."
 description: "An A-share goodwill ledger: balance, target, earn-out completion, impairment-test assumptions, provision. Each row anchored to a verbatim quote; figures taken only as disclosed, never derived. Five offline checks. Not for impairment calls or ratings."
-version: 0.1.2
+version: 0.1.3
 license: MIT
 consumes: []
 inputs:
@@ -146,7 +146,7 @@ percentages.
 
 ## 7. Channel (data leg and parsing leg)
 
-The evidence legs are two optional helpers: `cue-data-mcp` (locating annual reports and acquisition
+The evidence legs are two optional helpers: `cue-cli` (locating annual reports and acquisition
 announcements) and `cue-omni-reader` (converting PDF / web pages into extractable text). The live
 channel connection takes this documented path — the catalog entry is assigned exactly once here, and
 the domain id and routing url are resolved at run time, never hard-coded:

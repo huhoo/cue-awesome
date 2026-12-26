@@ -65,7 +65,7 @@ python3 -B scripts/check_goodwill.py 我的台账.md
 
 ## 通道
 
-取证腿是两枚可选辅助：`cue-data-mcp`（定位年报与收购公告）、`cue-omni-reader`（PDF／网页转可摘文本）。
+取证腿是两枚可选辅助：`cue-cli`（定位年报与收购公告，走统一入口 `cue_search`）、`cue-omni-reader`（PDF／网页转可摘文本）。数据腿一律走统一入口 `cue_search`（官方已把 `cue-data-mcp` 降为迁移兼容名）；统一入口答不出的标「未检索到」，不换通道碰运气重发。
 通道实连走这条正路，域 id 与 routing url 现取现用，不抄死：
 
 ```bash

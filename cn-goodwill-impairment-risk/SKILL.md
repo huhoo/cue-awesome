@@ -4,7 +4,7 @@ slug: cue-cn-goodwill-impairment-risk
 displayName: "商誉减值风险·逐条挂源"
 summary: "把一份年报或收购公告的商誉科目摘成台账：余额、业绩承诺完成度、减值关键假设、计提，每年数字只认原句。"
 description: "A股商誉科目专项台账：把一份年报或收购公告的商誉科目拆成八节——商誉余额、被收购标的、业绩承诺完成度、减值测试关键假设、本次计提与未计提，每行挂原句与锚；计提金额与比例只认披露原句，卡面不得拿余额减可收回金额自算。缺的逐条写未取到，两向点名。机检 check_goodwill.py 五道：形制／原句与锚／红线／未取到与不得自算／边界，零网络。Do NOT use for: 会不会减值、计提是否充分、评级与目标价、股价预测、重组事件与对价跟踪（走 cn-restructuring-tracker）。Triggers: 商誉减值 / 商誉余额 / 业绩承诺完成度 / 减值测试关键假设 / 计提比例"
-version: "0.1.2"
+version: "0.1.3"
 license: MIT
 consumes: []
 inputs:
@@ -16,7 +16,7 @@ metadata:
   openclaw:
     requires:
       bins: ["python3"]
-      recommendedSkills: ["cue-data-mcp", "cue-omni-reader"]
+      recommendedSkills: ["cue-cli", "cue-omni-reader"]
     envVars:
       - name: CUE_API_KEY
         required: false
@@ -132,8 +132,23 @@ tags: [商誉减值, 商誉余额, 业绩承诺完成度, 减值测试关键假�
 
 ## 7. 通道（数据腿与解析腿）
 
-本件的取证腿是两枚可选辅助：`cue-data-mcp`（年报与收购公告的定位）与 `cue-omni-reader`
-（把 PDF／网页转成可摘的文本）。通道侧的实连走这条正路——目录入口只在此处赋一次，
+### 7.0 入口换代
+
+Cue 官方已统一入口：**数据快查一律走 `cue_search`**（统一 Cue MCP / `cue search` CLI），不再新增分主题 data-mcp 连接（官方 `cue-data-mcp` 已降为迁移兼容名）。本件的数据腿整条改走统一入口，**能力不减**（已实测覆盖原分域直查那一路的能力）：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP（`https://mcp.cuecue.cn/api/cue/mcp`，6 工具）或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查 | **所有结构化取数**；自然语言写清「主体＋时间＋指标」 |
+| 兼容回退 | 分域 MCP 直连 | 本节下面那条 `mcp-catalog` → 域 id 与 `routing` 现取现用 → `tools/list` 握手的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+**纪律（逐条遵守）**：
+1. **受理即存 ID，重发会再扣费**：`running`/`preparing` 一律续查原单，不重新提交同一问题。
+2. **计费只转述服务端返回**：`billing.status=settled` 报 `credits_charged`；`pending` 报「结算中」；**不得用余额变化推算单笔消耗**。
+3. **`resolved_kind` 决定读哪个结果**：search 读 `result.answer`＋`result.sources`；research 读 `result.report`。
+4. **缺数 ≠ 补数**：统一入口答不出就标「未检索到」，不换通道碰运气重发。
+
+本件的取证腿是两枚可选辅助：`cue-cli`（年报与收购公告的定位，走统一入口 `cue_search`）与 `cue-omni-reader`
+（把 PDF／网页转成可摘的文本）。数据腿一律走统一入口 `cue_search`（官方已把 `cue-data-mcp` 降为迁移兼容名）；统一入口答不出的标「未检索到」，不换通道碰运气重发。通道侧的实连走这条正路——目录入口只在此处赋一次，
 域 id 与 routing url 现取现用，不把域名或路径抄死：
 
 ```bash

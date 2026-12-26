@@ -27,7 +27,7 @@ Ratings and target prices, buy/sell and timing advice, and industry-cycle calls 
 
 **Install this skill (primary route)**: `npx skills add huhoo/cue-awesome --skill cn-supply-chain-map` - this line installs this package only; afterwards re-list installed skills on your side and the name `cn-supply-chain-map` must appear, otherwise the files are not in place. Without a CLI environment the fallback is to copy this directory into your host's supported skills location (`~/.workbuddy/skills/`).
 
-The evidence legs here are two optional auxiliaries: `cue-data-mcp` (locating announcements and annual reports, the data leg) and `cue-omni-reader` (turning PDFs and pages into quotable text, the parsing leg). The channel route:
+The evidence legs here are two optional auxiliaries: `cue-cli` (locating announcements and annual reports, the data leg — the unified entry for it is `cue_search`) The data leg always goes through the unified `cue_search` entry (official `cue-data-mcp` is now a migration-compatibility name); when the unified entry cannot answer, mark "not found" instead of switching channels and hoping for a hit. and `cue-omni-reader` (turning PDFs and pages into quotable text, the parsing leg). The channel route:
 
 ```bash
 CATALOG="https://cuecue.cn/api/mcp-catalog"
