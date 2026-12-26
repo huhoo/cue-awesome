@@ -4,7 +4,7 @@ slug: cue-cn-raised-funds-tracker
 displayName: "募集资金使用与募投进度·逐条挂源"
 summary: "把募集资金存续期台账逐条挂源：专户余额、投入进度、变更与置换、结项节余，进度只认披露写的。"
 description: "A股募集资金存续期台账：专户余额、累计投入与投入进度、募投项目变更、置换与补流、结项节余五项逐条登记，每项挂「」原句与锚；进度与比例只认披露写的，不自己除。机检五道，零网络。Do NOT use for: 定增发行条款（走 placement-terms-cn）、可转债条款（走 convertible-bond-terms-cn）、并购重组条款（走 ma-restructuring-terms-cn）、资金用途合规判断、评级目标价。Triggers: 募集资金 / 募投项目 / 专户余额 / 投入进度 / 募集资金变更"
-version: "0.1.1"
+version: "0.1.2"
 license: MIT
 consumes:
   - parsed-doc
@@ -92,6 +92,15 @@ AI 整理初稿｜请回原文核对｜不构成投资建议｜判断位 [待人
 - **六、来源**每行：`- [S#] 文件标题｜URL｜检索日 YYYY-MM-DD`。
 
 ## 4. 数据通道
+
+**入口换代**：Cue 官方已统一入口——**数据快查一律走 `cue_search`**（统一 Cue MCP `https://mcp.cuecue.cn/api/cue/mcp`，或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查）。官方 `cue-data-mcp` 已降为迁移兼容名，不再新增分主题连接。本件的取数分两档：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP 或 CLI；自然语言写清「主体＋时间＋指标」 | **所有结构化取数** |
+| 兼容回退 | 分域 MCP 直连 | 下面那段 `mcp-catalog` → 路由地址 → `tools/list` 的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」，且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+纪律四条：①**受理即存 ID，重发会再扣费**（`running`/`preparing` 一律续查原单）；②**计费只转述服务端返回**（`billing.status=settled` 报 `credits_charged`，**不得用余额变化推算单笔消耗**）；③**`resolved_kind` 决定读哪个结果**（search 读 `result.answer`＋`result.sources`，research 读 `result.report`）；④**缺数 ≠ 补数**（答不出就标「未检索到」，不换通道碰运气重发）。
 
 本件走 Cue 的 MCP 通道取公告与原文解析。先列目录，再按目录里的路由地址调 `tools/list`，确认工具在场后再取数：
 

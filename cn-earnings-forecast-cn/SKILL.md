@@ -4,7 +4,7 @@ slug: cue-cn-earnings-forecast-cn
 displayName: "业绩预告速读·区间与修正逐条挂源"
 summary: "单份业绩预告或快报逐项登记：预告类型、区间上下限、同比幅度、变动原因、是否修正过，每项挂「」原句与检索日；没写的逐条点名。"
 description: "A股业绩预告与快报逐项挂源：把单份预告的预告类型、区间上下限、同比变动幅度、变动原因、是否修正（前后两值并列）与披露日登记成六项，每项挂「」原句与检索日；区间中值不自己取、同比与修正幅度只认原句、未取到的逐条点名。机检 check_forecast.py 五道，零网络。Do NOT use for: 已出财报点评（走 cn-earnings-note）、当日全部公告清单（走 announcement-daily-cn）、隔夜全景（走 cn-morning-brief）、超预期评价、评级目标价、股价预测。Triggers: 业绩预告 / 业绩快报 / 预告修正 / 预亏预盈 / 预告区间"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 consumes: []
 inputs:
@@ -95,6 +95,15 @@ AI 整理初稿｜请回原文核对｜不构成投资建议｜判断位 [待人
 - **六、来源**每行：`- [S#] 文件标题 URL 检索日 YYYY-MM-DD`，编号与正文锚一一对应。
 
 ## 4. 数据通道
+
+**入口换代**：Cue 官方已统一入口——**数据快查一律走 `cue_search`**（统一 Cue MCP `https://mcp.cuecue.cn/api/cue/mcp`，或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查）。官方 `cue-data-mcp` 已降为迁移兼容名，不再新增分主题连接。本件的取数分两档：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP 或 CLI；自然语言写清「主体＋时间＋指标」 | **所有结构化取数** |
+| 兼容回退 | 分域 MCP 直连 | 下面那段 `mcp-catalog` → 路由地址 → `tools/list` 的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」，且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+纪律四条：①**受理即存 ID，重发会再扣费**（`running`/`preparing` 一律续查原单）；②**计费只转述服务端返回**（`billing.status=settled` 报 `credits_charged`，**不得用余额变化推算单笔消耗**）；③**`resolved_kind` 决定读哪个结果**（search 读 `result.answer`＋`result.sources`，research 读 `result.report`）；④**缺数 ≠ 补数**（答不出就标「未检索到」，不换通道碰运气重发）。
 
 本件走 Cue 的 MCP 通道取公告与原文解析。先列目录，再按目录里的路由地址调 `tools/list`，确认工具在场后再取数：
 

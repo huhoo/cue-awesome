@@ -4,7 +4,7 @@ slug: cue-cn-earnings-forecast-cn
 displayName: "业绩预告速读·区间与修正逐条挂源 (Earnings Pre-Announcement)"
 summary: "One earnings pre-announcement's six elements, quoted and sourced."
 description: "A-share earnings pre-announcements: type, range, YoY change, reason, revised or not, date - each row quoted. Never compute the midpoint. Do NOT use for: full-report commentary (cn-earnings-note), all-filings lists, ratings, price calls. Triggers: 业绩预告 / 业绩快报 / 预告修正 / 预亏预盈 / 预告区间"
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 ---
 

@@ -4,7 +4,7 @@ slug: cue-cn-restructuring-tracker
 displayName: "并购重组进度跟踪·逐条挂源"
 summary: "同一笔A股并购重组的多份公告按时间轴串起来，标停牌到实施各节点与每步变化，每步逐条挂源，缺的逐条点名。"
 description: "A股并购重组跨期进度跟踪：把同一笔交易的多份公告（停牌、预案、草案、问询、过会、核准、实施）按时间轴串成一条线，标每个进度节点、每步的变化（对价、支付、承诺、锁定），每步逐条挂原公告与检索日。机检 check_tracker.py 五道：形制／锚／红线／未取到两向点名／边界，零网络。Do NOT use for: 单份重组文件的条款速读（走 ma-restructuring-terms-cn）、评级与目标价、买卖与时机建议、过会概率判断。Triggers: 重组进度 / 并购重组跟踪 / 重组到哪一步了 / 重组时间轴"
-version: "0.1.1"
+version: "0.1.2"
 license: MIT
 consumes:
   - parsed-doc
@@ -83,6 +83,15 @@ AI 整理初稿｜请回原文核对｜不构成投资建议｜判断位 [待人
 - **七、来源**每行：`- [S#] 公告标题 URL 检索日 YYYY-MM-DD`，编号与正文锚一一对应。
 
 ## 4. 数据通道
+
+**入口换代**：Cue 官方已统一入口——**数据快查一律走 `cue_search`**（统一 Cue MCP `https://mcp.cuecue.cn/api/cue/mcp`，或 CLI `cue search "<问题>" --json`；受理后记下 `id`，用 `cue_task`／`--task <ID>` 续查）。官方 `cue-data-mcp` 已降为迁移兼容名，不再新增分主题连接。本件的取数分两档：
+
+| 优先级 | 通道 | 怎么走 | 何时用 |
+|---|---|---|---|
+| **首选** | 统一入口 `cue_search` | 统一 MCP 或 CLI；自然语言写清「主体＋时间＋指标」 | **所有结构化取数** |
+| 兼容回退 | 分域 MCP 直连 | 下面那段 `mcp-catalog` → 路由地址 → `tools/list` 的流程**原样保留** | 仅当统一入口对该问题明确返回「未检索到」，且本件需要域内 `tools/list` 级精细控制时；须在台账标注 `通道=分域兼容` |
+
+纪律四条：①**受理即存 ID，重发会再扣费**（`running`/`preparing` 一律续查原单）；②**计费只转述服务端返回**（`billing.status=settled` 报 `credits_charged`，**不得用余额变化推算单笔消耗**）；③**`resolved_kind` 决定读哪个结果**（search 读 `result.answer`＋`result.sources`，research 读 `result.report`）；④**缺数 ≠ 补数**（答不出就标「未检索到」，不换通道碰运气重发）。
 
 本件走 Cue 的 MCP 通道取公告与原文解析。先列目录，再按目录里的路由地址调 `tools/list`，确认工具在场后再取数：
 
