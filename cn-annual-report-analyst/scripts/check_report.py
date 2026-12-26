@@ -187,7 +187,11 @@ def check_sources_jsonl(path, refs_in_note):
             fails.append(f"[来源] 第 {ln} 行缺字段：{'、'.join(sorted(missing))}")
         if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(obj.get("asof", ""))):
             fails.append(f"[来源] 第 {ln} 行 asof 不是 YYYY-MM-DD：{obj.get('asof')!r}")
-        ids.add(obj.get("id"))
+        m = re.fullmatch(r"S(\d+)", str(obj.get("id", "")))
+        if m:
+            ids.add(int(m.group(1)))
+        else:
+            ids.add(obj.get("id"))
     if rows < len(refs_in_note):
         fails.append(f"[来源] sources.jsonl 行数 {rows} < 正文引用的 [S<n>] 数 {len(refs_in_note)}"
                      f"（行数须覆盖引用数）")
