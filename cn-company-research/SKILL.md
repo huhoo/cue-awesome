@@ -2,7 +2,7 @@
 name: cn-company-research
 slug: cue-cn-company-research
 displayName: 公司研究
-version: "0.1.0"
+version: "0.1.1"
 summary: "中国公司一页纸研究：工商股东、司法诉讼、经营披露、信用线索五栏；逐条挂源，判据脚本机检"
 description: "给你一家中国公司（A股/港股/非上市），产出五栏一页纸：工商与股东、司法与涉诉、经营与披露、财务与信用、关注清单；每条带可回查来源，判断行 [待人工]。数据走统一入口 cue_search（企业/司法/披露域），分域 MCP 原样保留为兼容回退。"
 tags: [投研, 公司研究, 尽调, A股, 企业信息]

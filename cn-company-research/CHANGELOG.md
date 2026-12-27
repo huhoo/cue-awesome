@@ -12,3 +12,8 @@
 - 自测面：`check_profile.py --selftest` 报「好样 1 枚·坏样五道·反例 3 枚·临时根自清」；`scripts/fixtures/run_fixtures.sh` 15 档逐档现报，含四枚 `runout` 双断言（退出码＋输出含指定码名）。
 - frontmatter：`consumes: []`（本包自足运行，不依赖仓内其他 skill 在场）；`inputs` 为 `company-identity` 与 `user-material`；`produces` 为 `coverage-ledger`／`run-log`／`source-index`／`structured-note` 四枚，全部是词表内的 canonical 名。`optionalSkills` 三枚（`cue-cli`／`cue-research`／`cue-omni-reader`）——**新件不绑死数据腿**，缺位时不报错，代价是渠道侧取数整块缺位、各栏「未检索到」变多。
 - 首版无 `references/`：通道图与判定表等实跑之后再补，本版不预置。
+
+### 0.1.1 — 2026-12-27
+
+- 首跑已在账（2026-12-27 实跑）：主体=贵州茅台（600519.SH）；五栏全走统一入口 `cue_search` 三步并行（工商/司法/经营），实稿过四道门禁（散文数字行 6/6 挂锚），产出收进 `references/first-run-600519.md`（sources.jsonl 三行来源账）。实测覆盖：工商登记全字段（信用代码/资本/状态）、涉诉结构（原告商标维权为主）、经营与披露（2025 双降数据、2026 提价回正、产品/渠道/地区结构）。
+- 口径注：涉诉「被告无担责判决」为返回文本的结构性结论，逐案判决档留 `[待人工]`；经营栏判断句（周期确认）按门禁改写为事实摘录+判断位留人工。
