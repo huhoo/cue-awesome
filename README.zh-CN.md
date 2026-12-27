@@ -3,6 +3,15 @@
 **[English](README.md) · [中文](README.zh-CN.md)**
 
 个人自研的 WorkBuddy / Cue 技能集合仓。每个子目录是一个独立 skill，可单独复制使用。
+
+**这个合集凭什么不一样**：每一件都带**机检门禁**——没有逐字来源锚的数字行过不了检查，件会拒绝交稿；数据腿走 Cue 统一通道：一把 API key 打开全部结构化域（A 股公告、港股披露、宏观、法规全文、持仓），不用自备数据源、不用搭爬虫。一条命令装一件，自然语言直接问；评级、目标价、判断行**按设计留 `[待人工]`**。
+
+```bash
+npx skills add huhoo/cue-awesome --skill cn-annual-report-analyst
+```
+
+> 89 件技能，覆盖 A 股披露分析、债券与并购条款、尽调清单、行业全景、合同条款、长文翻译、内刊成稿。全件索引见下表。
+
 数据腿由 Cue 通道提供：配置一把 api key，即可接入 catalog 现值所列的开放域，无需自备数据源或自建数据层。不含未开放域；域清单与工具面以 catalog 现值为准（`GET https://cuecue.cn/api/mcp-catalog`）。
 
 ## 先试一次公开资料知识更新

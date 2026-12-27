@@ -3,6 +3,15 @@
 **[English](README.md) · [中文](README.zh-CN.md)**
 
 A personal collection of self-built agent skills for WorkBuddy / Cue. Each subdirectory is a standalone skill — copy the one you need and use it on its own.
+
+**Why this collection**: every skill ships **machine-checked gates** (a fact row without a verbatim source anchor fails the check — the skill refuses to hand over), and the data legs run on the unified Cue channel: one API key opens the structured domains (CNSECR disclosures, HKEXex filings, macro, legal full-text, holdings) — no self-hosted data sources, no scraping setup. Install one skill with a single command and ask in natural language; rating, target-price and judgment rows stay `[manual]` by design.
+
+```bash
+npx skills add huhoo/cue-awesome --skill cn-annual-report-analyst
+```
+
+> 89 skills across A-share disclosure analysis, bond & M&A terms, DD checklists, sector panoramas, contract clauses, long-document translation, and journal drafting. Full index in the table below.
+
 The data legs are served through the Cue channel: configure one API key and the open domains in the live catalog are ready to use - no data source to supply here and no data layer to build here. Domains that are not open are not included; the domain list and the tool surface follow the live catalog (`GET https://cuecue.cn/api/mcp-catalog`).
 
 ## Try a public-document knowledge workflow
