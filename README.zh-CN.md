@@ -10,7 +10,7 @@
 npx skills add huhoo/cue-awesome --skill cn-annual-report-analyst
 ```
 
-> 89 件技能，覆盖 A 股披露分析、债券与并购条款、尽调清单、行业全景、合同条款、长文翻译、内刊成稿。全件索引见下表。
+> 88 件技能，覆盖 A 股披露分析、债券与并购条款、尽调清单、行业全景、合同条款、长文翻译、内刊成稿。全件索引见下表。
 
 数据腿由 Cue 通道提供：配置一把 api key，即可接入 catalog 现值所列的开放域，无需自备数据源或自建数据层。不含未开放域；域清单与工具面以 catalog 现值为准（`GET https://cuecue.cn/api/mcp-catalog`）。
 

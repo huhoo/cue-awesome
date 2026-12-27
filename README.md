@@ -10,7 +10,7 @@ A personal collection of self-built agent skills for WorkBuddy / Cue. Each subdi
 npx skills add huhoo/cue-awesome --skill cn-annual-report-analyst
 ```
 
-> 89 skills across A-share disclosure analysis, bond & M&A terms, DD checklists, sector panoramas, contract clauses, long-document translation, and journal drafting. Full index in the table below.
+> 88 skills across A-share disclosure analysis, bond & M&A terms, DD checklists, sector panoramas, contract clauses, long-document translation, and journal drafting. Full index in the table below.
 
 The data legs are served through the Cue channel: configure one API key and the open domains in the live catalog are ready to use - no data source to supply here and no data layer to build here. Domains that are not open are not included; the domain list and the tool surface follow the live catalog (`GET https://cuecue.cn/api/mcp-catalog`).
 
