@@ -36,6 +36,12 @@ npx skills add huhoo/cue-awesome --skill cue-omni-ontology
 
 三枚都走 Cue 通道，装完配一把 key 就能问；不装也照面文出卡骨架，代价是数据腿那一栏只能写「未检索到」。取 key：<https://cuecue.cn/hub/api-key>。
 
+## 短视频场景一枚（企业发布，非本仓库件）
+
+咖啡店只有一个人、一部手机，想拍「顾客怕苦怎么点」？先在 SkillHub 的脚本技能里拿分镜和口播，再照着拍。
+
+- 关联推广示例（我方发布）：[抖音爆款脚本生成（可开拍版）](https://skillhub.cn/skills/org-y1eh5fyg/douyin-hit-script)——手填一条选题，产出三个开头、30 秒口播、逐镜分镜与素材清单。本仓库不安装包，页面提示需配置 API Key；密钥只在你自己的环境里配置，不要贴进任何对话。
+
 ## Skills
 
 > 「用途」列取自各包 frontmatter 的 `summary`,为**逐字现值**——单一权威字段,原样呈现,本表不另撰写、不改写。
