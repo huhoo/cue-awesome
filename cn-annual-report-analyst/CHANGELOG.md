@@ -18,3 +18,7 @@
 - 自测面：`check_report.py --selftest` 报「好样 1 枚·坏样五道·反例 3 枚·临时根自清」；`scripts/fixtures/run_fixtures.sh` 15 档逐档现报，含四枚 `runout` 双断言（退出码＋输出含指定码名）。
 - frontmatter：`consumes: []`（本包自足运行，不依赖仓内其他 skill 在场）；`inputs` 为 `company-identity` 与 `user-material`；`produces` 为 `coverage-ledger`／`run-log`／`source-index`／`structured-note` 四枚，全部是词表内的 canonical 名。`optionalSkills` 三枚（`cue-cli`／`cue-research`／`cue-omni-reader`）——**新件不绑死数据腿**，缺位时不报错，代价是渠道侧取数整块缺位、第 7 节变长。
 - 首版无 `references/`：通道图与判定表等实跑之后再补，本版不预置。
+
+### 0.1.2 — 2026-12-28
+
+- topics 扩 10 词(财报分析/年报解读/annual report analysis 等词位补齐)；能力与判据零改动。词位实测：「公司研究」「尽调」已居 ClawHub 检索 #1，「财报分析」10 条未上榜、「annual report analysis」「年报解读」为空白词位——本次 topics 覆盖。
