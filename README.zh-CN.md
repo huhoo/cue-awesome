@@ -36,11 +36,12 @@ npx skills add huhoo/cue-awesome --skill cue-omni-ontology
 
 三枚都走 Cue 通道，装完配一把 key 就能问；不装也照面文出卡骨架，代价是数据腿那一栏只能写「未检索到」。取 key：<https://cuecue.cn/hub/api-key>。
 
-## 短视频场景一枚（企业发布，非本仓库件）
+## 短视频场景两枚（企业发布，非本仓库件）
 
-咖啡店只有一个人、一部手机，想拍「顾客怕苦怎么点」？先在 SkillHub 的脚本技能里拿分镜和口播，再照着拍。
+做自媒体起号，先想清楚「跟谁学」，再解决「今天拍什么」。两件都在 SkillHub 企业空间（我方发布），本页只作入口指路，不随本仓库安装。
 
-- 关联推广示例（我方发布）：[抖音爆款脚本生成（可开拍版）](https://skillhub.cn/skills/org-y1eh5fyg/douyin-hit-script)——手填一条选题，产出三个开头、30 秒口播、逐镜分镜与素材清单。本仓库不安装包，页面提示需配置 API Key；密钥只在你自己的环境里配置，不要贴进任何对话。
+- 关联推广示例（我方发布）：[抖音对标账号拆解](https://skillhub.cn/skills/org-y1eh5fyg/douyin-benchmark-breakdown)——给它赛道或对标账号主页，产出对标拆解报告与代表作品逐条拆解（前 3 秒钩子、中段结构、结尾动作）。
+- 关联推广示例（我方发布）：[抖音爆款脚本生成（可开拍版）](https://skillhub.cn/skills/org-y1eh5fyg/douyin-hit-script)——手填一条选题，产出三个开头、30 秒口播、逐镜分镜与素材清单。两件页面均提示需配置 API Key；密钥只在你自己的环境里配置，不要贴进任何对话。
 
 ## Skills
 
